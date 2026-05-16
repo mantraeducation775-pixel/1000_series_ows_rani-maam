@@ -1,0 +1,674 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"Very poor or bad.",
+
+opt:["gnarly","bully","lousy","rad"],
+
+ans:"lousy",
+
+explainQ:"Matlab bahut kharab ya poor quality.",
+
+optMeaning:{
+gnarly:"Difficult/rough or cool (slang)",
+bully:"Person who intimidates others",
+lousy:"Very bad/poor",
+rad:"Excellent/cool (slang)"
+},
+
+ansExplain:"Correct answer 'lousy' hai kyunki very poor ya bad quality ko lousy kehte hain."
+},
+
+{
+q:"A formal agreement between individuals or parties.",
+
+opt:["protocol","norm","league","pact"],
+
+ans:"pact",
+
+explainQ:"Matlab do ya zyada parties ke beech formal agreement.",
+
+optMeaning:{
+protocol:"Official procedure/rules",
+norm:"Standard rule",
+league:"Association/group",
+pact:"Formal agreement"
+},
+
+ansExplain:"Correct answer 'pact' hai kyunki formal agreement ko pact kehte hain."
+},
+
+{
+q:"A piece of living tissue that is transplanted surgically.",
+
+opt:["hybrid","bud","scion","graft"],
+
+ans:"graft",
+
+explainQ:"Matlab surgery ke through transplant kiya gaya tissue.",
+
+optMeaning:{
+hybrid:"Mixed breed/type",
+bud:"Plant growth point",
+scion:"Young shoot/descendant",
+graft:"Transplanted tissue"
+},
+
+ansExplain:"Correct answer 'graft' hai kyunki transplanted tissue ko graft kehte hain."
+},
+
+{
+q:"A piece of living tissue that is transplanted surgically.",
+
+opt:["hybrid","bud","scion","graft"],
+
+ans:"graft",
+
+explainQ:"Ye same previous question hai: surgery ke through transplant tissue.",
+
+optMeaning:{
+hybrid:"Mixed breed/type",
+bud:"Plant growth point",
+scion:"Young shoot/descendant",
+graft:"Transplanted tissue"
+},
+
+ansExplain:"Correct answer 'graft' hai kyunki surgically transplanted tissue ko graft kehte hain."
+},
+
+{
+q:"To make someone anxious or unsettled.",
+
+opt:["to pester","to perturb","to bug","to ruffle"],
+
+ans:"to perturb",
+
+explainQ:"Matlab mentally disturb ya anxious kar dena.",
+
+optMeaning:{
+"to pester":"Annoy repeatedly",
+"to perturb":"Disturb mentally",
+"to bug":"Annoy",
+"to ruffle":"Disarrange/disturb slightly"
+},
+
+ansExplain:"Correct answer 'to perturb' hai kyunki anxious ya disturbed karne ko perturb kehte hain."
+},
+
+{
+q:"To depart from an established course.",
+
+opt:["to deviate","to whirl","to err","to wander"],
+
+ans:"to deviate",
+
+explainQ:"Matlab fixed path ya rule se hat jana.",
+
+optMeaning:{
+"to deviate":"Move away from path",
+"to whirl":"Spin around",
+"to err":"Make mistake",
+"to wander":"Roam aimlessly"
+},
+
+ansExplain:"Correct answer 'to deviate' hai kyunki established path se hatne ko deviate kehte hain."
+},
+
+{
+q:"To proclaim widely or loudly.",
+
+opt:["to trumpet","to herald","to manifest","to blazon"],
+
+ans:"to trumpet",
+
+explainQ:"Matlab loudly announce ya widely publicize karna.",
+
+optMeaning:{
+"to trumpet":"Announce loudly",
+"to herald":"Announce arrival",
+"to manifest":"Show clearly",
+"to blazon":"Display prominently"
+},
+
+ansExplain:"Correct answer 'to trumpet' hai kyunki loudly proclaim karne ko trumpet kehte hain."
+},
+
+{
+q:"A substance that has no therapeutic effect, used as a control in testing new drugs.",
+
+opt:["sedentary","placebo","lax","torpid"],
+
+ans:"placebo",
+
+explainQ:"Matlab medicine jaisa substance jiska actual treatment effect nahi hota.",
+
+optMeaning:{
+sedentary:"Inactive lifestyle",
+placebo:"Dummy medicine",
+lax:"Not strict/loose",
+torpid:"Inactive/sluggish"
+},
+
+ansExplain:"Correct answer 'placebo' hai kyunki drug trials me dummy treatment ko placebo kehte hain."
+},
+
+{
+q:"Disgusting and having an unpleasant smell.",
+
+opt:["oops","ouch","darn","rancid"],
+
+ans:"rancid",
+
+explainQ:"Matlab bad smell ya spoiled unpleasant condition.",
+
+optMeaning:{
+oops:"Mistake expression",
+ouch:"Pain expression",
+darn:"Mild frustration",
+rancid:"Bad-smelling/spoiled"
+},
+
+ansExplain:"Correct answer 'rancid' hai kyunki unpleasant smell ko rancid kehte hain."
+},
+
+{
+q:"A person who can endure pain or hardship without showing feelings or complaining.",
+
+opt:["agitate","fluster","stoic","upset"],
+
+ans:"stoic",
+
+explainQ:"Matlab jo pain ko calmly tolerate kare.",
+
+optMeaning:{
+agitate:"Disturb",
+fluster:"Confuse",
+stoic:"Emotionally strong and calm",
+upset:"Disturbed"
+},
+
+ansExplain:"Correct answer 'stoic' hai kyunki hardship tolerate karne wale calm person ko stoic kehte hain."
+},
+
+{
+q:"To show approval or praise by clapping.",
+
+opt:["To extol","To eulogies","To applaud","To hail"],
+
+ans:"To applaud",
+
+explainQ:"Matlab taali bajakar appreciation dikhana.",
+
+optMeaning:{
+"To extol":"Praise highly",
+"To eulogies":"Praise in speech",
+"To applaud":"Clap in approval",
+"To hail":"Call out or praise"
+},
+
+ansExplain:"Correct answer 'To applaud' hai kyunki clapping se praise karna applaud hota hai."
+},
+
+{
+q:"(Of a cat) To make a low continuous vibratory sound expressing contentment.",
+
+opt:["to buzz","to roar","to meow","to purr"],
+
+ans:"to purr",
+
+explainQ:"Matlab cat ka happy low vibrating sound nikalna.",
+
+optMeaning:{
+"to buzz":"Humming sound",
+"to roar":"Loud growl",
+"to meow":"Cat vocal sound",
+"to purr":"Soft vibrating cat sound"
+},
+
+ansExplain:"Correct answer 'to purr' hai kyunki satisfied cat purr karti hai."
+},
+
+{
+q:"A period during which a possibly diseased person is isolated to prevent spread.",
+
+opt:["solitude","seclusion","quarantine","desolate"],
+
+ans:"quarantine",
+
+explainQ:"Matlab disease spread rokne ke liye isolation period.",
+
+optMeaning:{
+solitude:"Being alone",
+seclusion:"Isolation/privacy",
+quarantine:"Medical isolation period",
+desolate:"Empty/lonely"
+},
+
+ansExplain:"Correct answer 'quarantine' hai kyunki disease isolation ko quarantine kehte hain."
+},
+
+{
+q:"A heavy blow, or the sound of such a blow.",
+
+opt:["lop","slop","flop","whop"],
+
+ans:"whop",
+
+explainQ:"Matlab zor ka hit ya uski sound.",
+
+optMeaning:{
+lop:"Cut off",
+slop:"Spill messily",
+flop:"Fall heavily",
+whop:"Heavy blow"
+},
+
+ansExplain:"Correct answer 'whop' hai kyunki heavy blow ko whop kehte hain."
+},
+
+{
+q:"Speak or write about in an abusively disparaging manner.",
+
+opt:["crucify","ignify","vilify","basify"],
+
+ans:"vilify",
+
+explainQ:"Matlab kisi ko verbally badnaam ya insult karna.",
+
+optMeaning:{
+crucify:"Criticize harshly / execute on cross",
+ignify:"Not standard word here",
+vilify:"Speak badly about",
+basify:"Not standard word"
+},
+
+ansExplain:"Correct answer 'vilify' hai kyunki abusively criticize karne ko vilify kehte hain."
+},
+
+{
+q:"A feeling of unease or embarrassment; awkwardness.",
+
+opt:["slag","declivity","prolapse","Discomfiture"],
+
+ans:"Discomfiture",
+
+explainQ:"Matlab awkward embarrassment ya uneasiness.",
+
+optMeaning:{
+slag:"Waste material/insult",
+declivity:"Downward slope",
+prolapse:"Organ slipping condition",
+Discomfiture:"Embarrassment/discomfort"
+},
+
+ansExplain:"Correct answer 'Discomfiture' hai kyunki awkward unease ko discomfiture kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

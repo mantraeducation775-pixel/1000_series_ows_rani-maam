@@ -1,0 +1,674 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"An untidy pile of something.",
+
+opt:["Bale","Stack","Heap","Jilt"],
+
+ans:"Heap",
+
+explainQ:"Matlab cheezon ka bikhra hua ya untidy pile.",
+
+optMeaning:{
+Bale:"Bundle of goods",
+Stack:"Neatly arranged pile",
+Heap:"Untidy pile",
+Jilt:"To reject someone in love"
+},
+
+ansExplain:"Correct answer 'Heap' hai kyunki untidy pile ko heap kehte hain."
+},
+
+{
+q:"A long series of wanderings or adventures.",
+
+opt:["Jaunt","Drive","Safari","Odyssey"],
+
+ans:"Odyssey",
+
+explainQ:"Matlab lambi adventurous journey ya wanderings.",
+
+optMeaning:{
+Jaunt:"Short pleasure trip",
+Drive:"Vehicle ride",
+Safari:"Wildlife trip",
+Odyssey:"Long adventurous journey"
+},
+
+ansExplain:"Correct answer 'Odyssey' hai kyunki long adventurous journey ko odyssey bolte hain."
+},
+
+{
+q:"A dabbler (not serious) in art, science and literature.",
+
+opt:["Dilettante","Egoist","Libertine","Philanderer"],
+
+ans:"Dilettante",
+
+explainQ:"Matlab jo kisi field me interest toh rakhta hai par serious nahi hota.",
+
+optMeaning:{
+Dilettante:"Non-serious learner or dabbler",
+Egoist:"Self-centered person",
+Libertine:"Morally unrestrained person",
+Philanderer:"Womanizer"
+},
+
+ansExplain:"Correct answer 'Dilettante' hai kyunki non-serious art/science lover ko dilettante kehte hain."
+},
+
+{
+q:"A person who is very enthusiastic about something and may have extreme or dangerous opinions.",
+
+opt:["Fanatic","Fatalist","Bigot","Stoic"],
+
+ans:"Fanatic",
+
+explainQ:"Matlab kisi cheez ke prati extreme enthusiasm ya obsession.",
+
+optMeaning:{
+Fanatic:"Extremely enthusiastic person",
+Fatalist:"Believer in fate",
+Bigot:"Intolerant person",
+Stoic:"Emotionally controlled person"
+},
+
+ansExplain:"Correct answer 'Fanatic' hai kyunki extreme enthusiasm wale ko fanatic kehte hain."
+},
+
+{
+q:"Animals which live in a flock, used for human beings also.",
+
+opt:["Gregarious","Loquacious","Benign","Lecherous"],
+
+ans:"Gregarious",
+
+explainQ:"Matlab jo groups ya flock me rehna pasand kare.",
+
+optMeaning:{
+Gregarious:"Social, group-loving",
+Loquacious:"Talkative",
+Benign:"Kind/harmless",
+Lecherous:"Lustful"
+},
+
+ansExplain:"Correct answer 'Gregarious' hai kyunki flock/group me rehne wale ko gregarious kehte hain."
+},
+
+{
+q:"The science dealing with the structure of animals, plants, or human body.",
+
+opt:["Astronomy","Anatomy","Anthropology","Botany"],
+
+ans:"Anatomy",
+
+explainQ:"Matlab body structure ka study.",
+
+optMeaning:{
+Astronomy:"Study of stars",
+Anatomy:"Study of body structure",
+Anthropology:"Study of humans and cultures",
+Botany:"Study of plants"
+},
+
+ansExplain:"Correct answer 'Anatomy' hai kyunki body structure study ko anatomy kehte hain."
+},
+
+{
+q:"A plant where malt liquor is produced.",
+
+opt:["Tannery","Farm","Brewery","Bakery"],
+
+ans:"Brewery",
+
+explainQ:"Matlab jahan beer ya malt liquor banaya jata hai.",
+
+optMeaning:{
+Tannery:"Leather processing place",
+Farm:"Agricultural land",
+Brewery:"Liquor/beer making plant",
+Bakery:"Bread making place"
+},
+
+ansExplain:"Correct answer 'Brewery' hai kyunki malt liquor banane ki jagah brewery hoti hai."
+},
+
+{
+q:"Secret religious meeting.",
+
+opt:["Iconostasis","Conventicle","Aniconic","Habitude"],
+
+ans:"Conventicle",
+
+explainQ:"Matlab secret ya private religious gathering.",
+
+optMeaning:{
+Iconostasis:"Wall of icons in church",
+Conventicle:"Secret religious meeting",
+Aniconic:"Without images",
+Habitude:"Habit"
+},
+
+ansExplain:"Correct answer 'Conventicle' hai kyunki secret religious meeting ko conventicle kehte hain."
+},
+
+{
+q:"A structure that keeps an animal captive.",
+
+opt:["Cage","Apiary","Creche","Arena"],
+
+ans:"Cage",
+
+explainQ:"Matlab janwar ko band rakhne ki structure.",
+
+optMeaning:{
+Cage:"Animal enclosure",
+Apiary:"Bee house",
+Creche:"Child care center",
+Arena:"Performance ground"
+},
+
+ansExplain:"Correct answer 'Cage' hai kyunki captive animal ko cage me rakha jata hai."
+},
+
+{
+q:"Voluntary giving up of throne in favour of someone.",
+
+opt:["Resurrection","Benediction","Abdication","Usurpation"],
+
+ans:"Abdication",
+
+explainQ:"Matlab khud se throne ya power chhod dena.",
+
+optMeaning:{
+Resurrection:"Coming back to life",
+Benediction:"Blessing",
+Abdication:"Giving up throne",
+Usurpation:"Illegal seizure of power"
+},
+
+ansExplain:"Correct answer 'Abdication' hai kyunki throne voluntarily chhodne ko abdication kehte hain."
+},
+
+{
+q:"The state or condition of not being in agreement, accordance, or in harmony.",
+
+opt:["Congeniality","Incongruence","Liquidity","Diplomacy"],
+
+ans:"Incongruence",
+
+explainQ:"Matlab agreement ya harmony ka absence.",
+
+optMeaning:{
+Congeniality:"Pleasant harmony",
+Incongruence:"Lack of agreement",
+Liquidity:"State of being liquid",
+Diplomacy:"Managing relations"
+},
+
+ansExplain:"Correct answer 'Incongruence' hai kyunki harmony ki kami ko incongruence kehte hain."
+},
+
+{
+q:"Someone who does not care about rules.",
+
+opt:["Nonconformist","Tyrant","Vampire","Illegitimate"],
+
+ans:"Nonconformist",
+
+explainQ:"Matlab jo conventional rules follow nahi karta.",
+
+optMeaning:{
+Nonconformist:"Rule breaker / unconventional person",
+Tyrant:"Cruel ruler",
+Vampire:"Blood-sucking fictional being",
+Illegitimate:"Unlawful"
+},
+
+ansExplain:"Correct answer 'Nonconformist' hai kyunki jo rules ko follow na kare use nonconformist kehte hain."
+},
+
+{
+q:"Speech without prior preparation.",
+
+opt:["Lecture","Rambling","Debate","Extempore"],
+
+ans:"Extempore",
+
+explainQ:"Matlab bina preparation ke diya gaya speech.",
+
+optMeaning:{
+Lecture:"Formal teaching talk",
+Rambling:"Aimless talk",
+Debate:"Argument discussion",
+Extempore:"Unprepared speech"
+},
+
+ansExplain:"Correct answer 'Extempore' hai kyunki bina preparation speech ko extempore kehte hain."
+},
+
+{
+q:"To move into or through something.",
+
+opt:["Transparent","Perpetuate","Cross","Penetrate"],
+
+ans:"Penetrate",
+
+explainQ:"Matlab kisi cheez ke andar ya through move karna.",
+
+optMeaning:{
+Transparent:"See-through",
+Perpetuate:"Continue indefinitely",
+Cross:"Go across",
+Penetrate:"Move into/through"
+},
+
+ansExplain:"Correct answer 'Penetrate' hai kyunki through ya inside move karne ko penetrate kehte hain."
+},
+
+{
+q:"The reasons or intentions that cause a particular set of beliefs or actions.",
+
+opt:["Motive","Rationale","Practical","Thinkable"],
+
+ans:"Motive",
+
+explainQ:"Matlab action ke peeche ka reason ya intention.",
+
+optMeaning:{
+Motive:"Reason behind action",
+Rationale:"Logical explanation",
+Practical:"Useful",
+Thinkable:"Possible to imagine"
+},
+
+ansExplain:"Correct answer 'Motive' hai kyunki kisi action ke reason ko motive kehte hain."
+},
+
+{
+q:"She was engaged to be married to him.",
+
+opt:["Baptised","Bestowed","Betrayed","Betrothed"],
+
+ans:"Betrothed",
+
+explainQ:"Matlab officially engaged for marriage.",
+
+optMeaning:{
+Baptised:"Religious ceremony",
+Bestowed:"Given as gift",
+Betrayed:"Cheated",
+Betrothed:"Engaged to marry"
+},
+
+ansExplain:"Correct answer 'Betrothed' hai kyunki engaged hone ko betrothed kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

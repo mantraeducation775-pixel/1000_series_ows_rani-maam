@@ -1,0 +1,660 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"A place for storage of arms and ammunition.",
+
+opt:["Mint","Monastery","Scullery","Arsenal"],
+
+ans:"Arsenal",
+
+explainQ:"Matlab aisi jagah jahan weapons aur ammunition store kiye jaate hain.",
+
+optMeaning:{
+Mint:"Coins banane ki jagah",
+Monastery:"Religious place",
+Scullery:"Kitchen washing area",
+Arsenal:"Weapons storage place"
+},
+
+ansExplain:"Correct answer 'Arsenal' hai kyunki arms aur ammunition store karne ki jagah ko arsenal kehte hain."
+},
+
+{
+q:"Words inscribed on a tomb.",
+
+opt:["Prologue","Epilogue","Post-script","Epitaph"],
+
+ans:"Epitaph",
+
+explainQ:"Matlab kabar ya tomb par likhe gaye words.",
+
+optMeaning:{
+Prologue:"Beginning part",
+Epilogue:"Ending speech",
+"Post-script":"Letter ke end me extra note",
+Epitaph:"Words on tomb"
+},
+
+ansExplain:"Correct answer 'Epitaph' hai kyunki tomb par likhe shabdon ko epitaph kehte hain."
+},
+
+{
+q:"Fertile watery place in a desert.",
+
+opt:["Ode","Obsolete","Obscure","Oasis"],
+
+ans:"Oasis",
+
+explainQ:"Matlab desert me pani aur greenery wali jagah.",
+
+optMeaning:{
+Ode:"Poem",
+Obsolete:"Outdated",
+Obscure:"Unclear",
+Oasis:"Water-rich desert place"
+},
+
+ansExplain:"Correct answer 'Oasis' hai kyunki desert me fertile watery area ko oasis bolte hain."
+},
+
+{
+q:"Someone who speaks more than one language.",
+
+opt:["Polyglot","Insolvent","Heretic","Fatalist"],
+
+ans:"Polyglot",
+
+explainQ:"Matlab jo kai languages bol sakta ho.",
+
+optMeaning:{
+Polyglot:"Many language speaker",
+Insolvent:"Unable to pay debts",
+Heretic:"Against religion",
+Fatalist:"Believer in fate"
+},
+
+ansExplain:"Correct answer 'Polyglot' hai kyunki multiple languages bolne wale ko polyglot kehte hain."
+},
+
+{
+q:"A news article that reports the recent death of a person.",
+
+opt:["Centenary","Culinary","Mortuary","Obituary"],
+
+ans:"Obituary",
+
+explainQ:"Matlab kisi person ki death ki news report.",
+
+optMeaning:{
+Centenary:"100th anniversary",
+Culinary:"Cooking related",
+Mortuary:"Dead body room",
+Obituary:"Death notice article"
+},
+
+ansExplain:"Correct answer 'Obituary' hai kyunki death report article ko obituary bolte hain."
+},
+
+{
+q:"The original inhabitants of a country.",
+
+opt:["Aborigines","Primitive","Citizens","Aliens"],
+
+ans:"Aborigines",
+
+explainQ:"Matlab kisi desh ke asli native log.",
+
+optMeaning:{
+Aborigines:"Original inhabitants",
+Primitive:"Ancient/simple",
+Citizens:"Residents",
+Aliens:"Foreigners"
+},
+
+ansExplain:"Correct answer 'Aborigines' hai kyunki original natives ko aborigines kehte hain."
+},
+
+{
+q:"The approach or style of teaching.",
+
+opt:["Platform","Pedagogy","Philology","Media"],
+
+ans:"Pedagogy",
+
+explainQ:"Matlab teaching ka method ya style.",
+
+optMeaning:{
+Platform:"Stage/system",
+Pedagogy:"Teaching method",
+Philology:"Study of language",
+Media:"Communication tools"
+},
+
+ansExplain:"Correct answer 'Pedagogy' hai kyunki teaching style ko pedagogy kehte hain."
+},
+
+{
+q:"Referring to something from the past of high quality.",
+
+opt:["Outdated","Vintage","Culture","Epoch"],
+
+ans:"Vintage",
+
+explainQ:"Matlab purani lekin high-quality cheez.",
+
+optMeaning:{
+Outdated:"Old-fashioned",
+Vintage:"Classic high-quality old item",
+Culture:"Tradition",
+Epoch:"Period of time"
+},
+
+ansExplain:"Correct answer 'Vintage' hai kyunki high-quality old items ko vintage kehte hain."
+},
+
+{
+q:"During vacations, Geeta saw a saltwater lake separated from the sea by rocks and sand where she did kayak for the first time.",
+
+opt:["sea","ditch","lagoon","river"],
+
+ans:"lagoon",
+
+explainQ:"Matlab sea se rocks ya sand ke through separated saltwater lake.",
+
+optMeaning:{
+sea:"Large saltwater body",
+ditch:"Small trench",
+lagoon:"Separated saltwater lake",
+river:"Flowing water body"
+},
+
+ansExplain:"Correct answer 'lagoon' hai kyunki sea se separated saltwater lake ko lagoon bolte hain."
+},
+
+{
+q:"The liberal leadership simply joined the ranks of the existing government by the few.",
+
+opt:["Plutocracy","Oligarchy","Democracy","Autocracy"],
+
+ans:"Oligarchy",
+
+explainQ:"Matlab government jo kuch hi logon ke control me ho.",
+
+optMeaning:{
+Plutocracy:"Rule by rich",
+Oligarchy:"Rule by few",
+Democracy:"Rule by people",
+Autocracy:"Rule by one"
+},
+
+ansExplain:"Correct answer 'Oligarchy' hai kyunki few people ke rule ko oligarchy bolte hain."
+},
+
+{
+q:"A person who is filled with excessive enthusiasm.",
+
+opt:["Horticulturist","Narcissist","Extrovert","Introvert"],
+
+ans:"Extrovert",
+
+explainQ:"Matlab bahut energetic aur outgoing person.",
+
+optMeaning:{
+Horticulturist:"Plant expert",
+Narcissist:"Self-lover",
+Extrovert:"Outgoing energetic person",
+Introvert:"Reserved person"
+},
+
+ansExplain:"Correct answer 'Extrovert' hai kyunki highly enthusiastic outgoing person ko extrovert kehte hain."
+},
+
+{
+q:"I do not like him because he always disapproves the things or opinions of others.",
+
+opt:[
+"is jealous of other people",
+"is critical of others",
+"is insensitive of others feelings",
+"is a hate monger"
+],
+
+ans:"is critical of others",
+
+explainQ:"Matlab jo hamesha dusron ki opinions ko criticize karta ho.",
+
+optMeaning:{
+"is jealous of other people":"Dusron se jalan",
+"is critical of others":"Dusron ko criticize karna",
+"is insensitive of others feelings":"Feelings ki parwah na karna",
+"is a hate monger":"Nafrat failane wala"
+},
+
+ansExplain:"Correct answer 'is critical of others' hai kyunki disapprove karne ka matlab criticize karna hota hai."
+},
+
+{
+q:"A soldier who fights for the sake of money.",
+
+opt:["Marine","Mercenary","Admiral","Veteran"],
+
+ans:"Mercenary",
+
+explainQ:"Matlab paise ke liye ladne wala soldier.",
+
+optMeaning:{
+Marine:"Navy soldier",
+Mercenary:"Money-based soldier",
+Admiral:"Naval officer",
+Veteran:"Experienced soldier"
+},
+
+ansExplain:"Correct answer 'Mercenary' hai kyunki paise ke liye fight karne wale soldier ko mercenary kehte hain."
+},
+
+{
+q:"Madness or obsession with males.",
+
+opt:["Loquacious","Andromania","Polygamy","Misandrist"],
+
+ans:"Andromania",
+
+explainQ:"Matlab males ke prati obsession.",
+
+optMeaning:{
+Loquacious:"Talkative",
+Andromania:"Obsession with males",
+Polygamy:"Multiple marriages",
+Misandrist:"Man-hater"
+},
+
+ansExplain:"Correct answer 'Andromania' hai kyunki males ke obsession ko andromania bolte hain."
+},
+
+{
+q:"A mythological animal with one horn on its forehead.",
+
+opt:["Unific","Unipod","Unicameral","Unicorn"],
+
+ans:"Unicorn",
+
+explainQ:"Matlab ek singh wala mythical animal.",
+
+optMeaning:{
+Unific:"Uniting",
+Unipod:"One-footed",
+Unicameral:"Single chamber",
+Unicorn:"One-horn mythical animal"
+},
+
+ansExplain:"Correct answer 'Unicorn' hai kyunki ek horn wale mythical creature ko unicorn kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

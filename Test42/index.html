@@ -1,0 +1,712 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+{
+q:"Fear of high places:",
+
+opt:["Aerophobia","Claustrophobia","Agoraphobia","Acrophobia"],
+
+ans:"Acrophobia",
+
+explainQ:"Matlab unchai (high places) se dar lagna.",
+
+optMeaning:{
+Aerophobia:"Air ka fear",
+Claustrophobia:"Closed spaces ka fear",
+Agoraphobia:"Open/public spaces ka fear",
+Acrophobia:"Height/high places ka fear"
+},
+
+ansExplain:"Correct answer 'Acrophobia' hai kyunki high places ka fear acrophobia hota hai."
+},
+
+{
+q:"Fear of air :",
+
+opt:["Anemophobia","Aerophobia","Altophobia","Bathophobia"],
+
+ans:"Aerophobia",
+
+explainQ:"Matlab air ya flying se dar lagna.",
+
+optMeaning:{
+Anemophobia:"Wind/air movement fear",
+Aerophobia:"Air/flying fear",
+Altophobia:"Height fear",
+Bathophobia:"Depth fear"
+},
+
+ansExplain:"Correct answer 'Aerophobia' hai kyunki air ya flying ka fear aerophobia hota hai."
+},
+
+{
+q:"Fear of pain:",
+
+opt:["Androphobia","Algophobia","Catrophobia","Cacophobia"],
+
+ans:"Algophobia",
+
+explainQ:"Matlab pain (dard) se dar lagna.",
+
+optMeaning:{
+Androphobia:"Men ka fear",
+Algophobia:"Pain ka fear",
+Catrophobia:"Defect/ugliness fear",
+Cacophobia:"Bad appearance fear"
+},
+
+ansExplain:"Correct answer 'Algophobia' hai kyunki pain ka fear algophobia hota hai."
+},
+
+{
+q:"Fear of altitude",
+
+opt:["Altophobia","hydrophobia","Claustrophobia","Agoraphobia"],
+
+ans:"Altophobia",
+
+explainQ:"Matlab altitude ya height se dar.",
+
+optMeaning:{
+Altophobia:"Height fear",
+hydrophobia:"Water fear",
+Claustrophobia:"Closed space fear",
+Agoraphobia:"Open space fear"
+},
+
+ansExplain:"Correct answer 'Altophobia' hai kyunki altitude ka fear altophobia hota hai."
+},
+
+{
+q:"Fear of getting fat makes young girls stop eating resulting in harmful effect :",
+
+opt:["Gynaephobia","Anorexia","Androphobia","Cellophobia"],
+
+ans:"Anorexia",
+
+explainQ:"Matlab weight gain ka extreme fear jisse eating disorder ho jata hai.",
+
+optMeaning:{
+Gynaephobia:"Women fear",
+Anorexia:"Eating disorder due to weight fear",
+Androphobia:"Men fear",
+Cellophobia:"Unclear fear term"
+},
+
+ansExplain:"Correct answer 'Anorexia' hai kyunki weight gain fear se eating disorder ko anorexia kehte hain."
+},
+
+{
+q:"Fear of depths :",
+
+opt:["Altophobia","Acrophobia","Bathophobia","Aerophobia"],
+
+ans:"Bathophobia",
+
+explainQ:"Matlab gehraai (depths) se dar lagna.",
+
+optMeaning:{
+Altophobia:"Height fear",
+Acrophobia:"Height fear",
+Bathophobia:"Depth fear",
+Aerophobia:"Air fear"
+},
+
+ansExplain:"Correct answer 'Bathophobia' hai kyunki depths ka fear bathophobia hota hai."
+},
+
+{
+q:"Fear of males:",
+
+opt:["Androphobia","Catrophobia","Geraphobia","Gynaephobia"],
+
+ans:"Androphobia",
+
+explainQ:"Matlab mardon (males) se dar.",
+
+optMeaning:{
+Androphobia:"Men fear",
+Catrophobia:"Ugliness fear",
+Geraphobia:"Old age fear",
+Gynaephobia:"Women fear"
+},
+
+ansExplain:"Correct answer 'Androphobia' hai kyunki males ka fear androphobia hota hai."
+},
+
+{
+q:"Fear of public/place open:",
+
+opt:["Altophobia","Claustrophobia","Acrophobia","Agoraphobia"],
+
+ans:"Agoraphobia",
+
+explainQ:"Matlab open ya public places se dar lagna.",
+
+optMeaning:{
+Altophobia:"Height fear",
+Claustrophobia:"Closed space fear",
+Acrophobia:"Height fear",
+Agoraphobia:"Open/public place fear"
+},
+
+ansExplain:"Correct answer 'Agoraphobia' hai kyunki open/public spaces ka fear agoraphobia hota hai."
+},
+
+{
+q:"Fear of dogs :",
+
+opt:["Algophobia","Entomophobia","Cynophobia","Demonomania"],
+
+ans:"Cynophobia",
+
+explainQ:"Matlab dogs se dar lagna.",
+
+optMeaning:{
+Algophobia:"Pain fear",
+Entomophobia:"Insects fear",
+Cynophobia:"Dogs fear",
+Demonomania:"Evil spirits obsession"
+},
+
+ansExplain:"Correct answer 'Cynophobia' hai kyunki dogs ka fear cynophobia hota hai."
+},
+
+{
+q:"Fear of time :",
+
+opt:["Ergophobia","Genophobia","Chronophobia","geraphobia"],
+
+ans:"Chronophobia",
+
+explainQ:"Matlab time ya passing time se dar.",
+
+optMeaning:{
+Ergophobia:"Work fear",
+Genophobia:"Sex fear",
+Chronophobia:"Time fear",
+geraphobia:"Old age fear"
+},
+
+ansExplain:"Correct answer 'Chronophobia' hai kyunki time ka fear chronophobia hota hai."
+},
+
+{
+q:"Fear of books :",
+
+opt:["Bibliophobia","Chronophobia","Cacophobia","Catrophobia"],
+
+ans:"Bibliophobia",
+
+explainQ:"Matlab books se dar lagna.",
+
+optMeaning:{
+Bibliophobia:"Books fear",
+Chronophobia:"Time fear",
+Cacophobia:"Ugliness fear",
+Catrophobia:"Defect fear"
+},
+
+ansExplain:"Correct answer 'Bibliophobia' hai kyunki books ka fear bibliophobia hota hai."
+},
+
+{
+q:"Extreme fear about beauty :",
+
+opt:["Anorexia","Androphobia","Callignephobia","Gynaephobia"],
+
+ans:"Callignephobia",
+
+explainQ:"Matlab beauty se extreme fear.",
+
+optMeaning:{
+Anorexia:"Eating disorder",
+Androphobia:"Men fear",
+Callignephobia:"Beauty fear",
+Gynaephobia:"Women fear"
+},
+
+ansExplain:"Correct answer 'Callignephobia' hai kyunki beauty ka fear callignephobia hota hai."
+},
+
+{
+q:"Fear of doctors :",
+
+opt:["Algophobia","Cacophobia","latrophobia","catrophobia"],
+
+ans:"latrophobia",
+
+explainQ:"Matlab doctors se dar lagna.",
+
+optMeaning:{
+Algophobia:"Pain fear",
+Cacophobia:"Ugliness fear",
+latrophobia:"Doctors fear",
+catrophobia:"Defect fear"
+},
+
+ansExplain:"Correct answer 'latrophobia' hai kyunki doctors ka fear latrophobia hota hai."
+},
+
+{
+q:"Fear of ugliness :",
+
+opt:["Algophobia","Cacophobia","Catrophobia","Androphobia"],
+
+ans:"Cacophobia",
+
+explainQ:"Matlab ugly cheezon se dar lagna.",
+
+optMeaning:{
+Algophobia:"Pain fear",
+Cacophobia:"Ugliness fear",
+Catrophobia:"Defect fear",
+Androphobia:"Men fear"
+},
+
+ansExplain:"Correct answer 'Cacophobia' hai kyunki ugliness ka fear cacophobia hota hai."
+},
+
+{
+q:"Fear of insects :",
+
+opt:["Cynophobia","Cacophobia","Haemetophobia","Entomophobia"],
+
+ans:"Entomophobia",
+
+explainQ:"Matlab insects se dar lagna.",
+
+optMeaning:{
+Cynophobia:"Dogs fear",
+Cacophobia:"Ugliness fear",
+Haemetophobia:"Blood fear",
+Entomophobia:"Insects fear"
+},
+
+ansExplain:"Correct answer 'Entomophobia' hai kyunki insects ka fear entomophobia hota hai."
+},
+
+{
+q:"Delusion of being under evil spirits :",
+
+opt:["Cacophobia","Algophobia","Demonomania","Phasmophobia"],
+
+ans:"Demonomania",
+
+explainQ:"Matlab bhoot ya evil spirits ka delusion ya belief.",
+
+optMeaning:{
+Cacophobia:"Ugliness fear",
+Algophobia:"Pain fear",
+Demonomania:"Evil spirits delusion",
+Phasmophobia:"Ghost fear"
+},
+
+ansExplain:"Correct answer 'Demonomania' hai kyunki evil spirits ka delusion demonomania hota hai."
+},
+
+{
+q:"Morbid compulsion to drink :",
+
+opt:["Dipsophobia","Dipsomania","Hydrophobia","Anorexia"],
+
+ans:"Dipsomania",
+
+explainQ:"Matlab alcohol/ drink karne ki uncontrollable urge.",
+
+optMeaning:{
+Dipsophobia:"Fear of drinking",
+Dipsomania:"Compulsive drinking urge",
+Hydrophobia:"Water fear",
+Anorexia:"Eating disorder"
+},
+
+ansExplain:"Correct answer 'Dipsomania' hai kyunki compulsive drinking urge ko dipsomania kehte hain."
+},
+
+{
+q:"Fear of thirst:",
+
+opt:["Dipsomania","Hydrophobia","Haemetophobia","Dipsophobia"],
+
+ans:"Dipsophobia",
+
+explainQ:"Matlab thirst ya drinking se dar lagna.",
+
+optMeaning:{
+Dipsomania:"Compulsive drinking",
+Hydrophobia:"Water fear",
+Haemetophobia:"Blood fear",
+Dipsophobia:"Fear of thirst"
+},
+
+ansExplain:"Correct answer 'Dipsophobia' hai kyunki thirst ka fear dipsophobia hota hai."
+}
+ 
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

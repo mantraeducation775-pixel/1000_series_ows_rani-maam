@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"The act of confessing one's sins and seeking forgiveness in the Catholic tradition.",
+opt:["Confession","Repentance","Absolution","Contrition"],
+ans:"Confession",
+
+explainQ:"Matlab apne paapon ko maan kar maafi maangne ki Catholic tradition wali practice.",
+
+optMeaning:{
+Confession:"Paap sweekar karna aur maafi maangna",
+Repentance:"Pachtawa karna",
+Absolution:"Paapon ki maafi milna",
+Contrition:"Dil se guilt feel karna"
+},
+
+ansExplain:"Correct answer 'Confession' hai kyunki sins accept karke forgiveness maangne ki act confession kehlati hai."
+},
+
+{
+q:"A ceremonial act of anointing with holy oil.",
+opt:["Chrismation","Baptism","Confirmation","Ordination"],
+ans:"Chrismation",
+
+explainQ:"Matlab pavitra tel lagane ki religious ceremony.",
+
+optMeaning:{
+Chrismation:"Holy oil se anoint karne ki ritual",
+Baptism:"Christian initiation ceremony",
+Confirmation:"Faith confirm karne ki ritual",
+Ordination:"Religious पद dene ki ceremony"
+},
+
+ansExplain:"Correct answer 'Chrismation' hai kyunki holy oil anointing ko chrismation bolte hain."
+},
+
+{
+q:"The Christian season leading up to Christmas, emphasizing anticipation and preparation.",
+opt:["Good Friday","Advent","Easter","Pentecost"],
+ans:"Advent",
+
+explainQ:"Matlab Christmas se pehle ka preparation aur wait karne wala Christian season.",
+
+optMeaning:{
+"Good Friday":"Jesus ki crucifixion ka din",
+Advent:"Christmas preparation season",
+Easter:"Jesus resurrection festival",
+Pentecost:"Holy Spirit se related festival"
+},
+
+ansExplain:"Correct answer 'Advent' hai kyunki Christmas ke pehle wale preparation season ko Advent kehte hain."
+},
+
+{
+q:"A member of the clergy responsible for the care of a particular church or congregation.",
+opt:["Vicar","Preacher","Aisle","Parish"],
+ans:"Vicar",
+
+explainQ:"Matlab church ya congregation ki dekhbhal karne wala religious officer.",
+
+optMeaning:{
+Vicar:"Church priest/representative",
+Preacher:"Pravachan dene wala",
+Aisle:"Church ka passage",
+Parish:"Church community area"
+},
+
+ansExplain:"Correct answer 'Vicar' hai kyunki church congregation ki responsibility vicar sambhalta hai."
+},
+
+{
+q:"A church building or place of worship.",
+opt:["Shrine","Basilica","Oratory","Sanctuary"],
+ans:"Sanctuary",
+
+explainQ:"Matlab worship ya prayer karne ki sacred jagah.",
+
+optMeaning:{
+Shrine:"Pavitra sthaan",
+Basilica:"Special large church",
+Oratory:"Prayer room",
+Sanctuary:"Place of worship"
+},
+
+ansExplain:"Correct answer 'Sanctuary' hai kyunki worship place ko sanctuary kaha jata hai."
+},
+
+{
+q:"A written or spoken expression of praise, often directed towards God.",
+opt:["Eulogy","Doxology","Benediction","Panegyric"],
+ans:"Doxology",
+
+explainQ:"Matlab Bhagwan ki tareef me bola ya likha gaya praise expression.",
+
+optMeaning:{
+Eulogy:"Dead person ki praise speech",
+Doxology:"God ki praise prayer",
+Benediction:"Blessing prayer",
+Panegyric:"Formal praise speech"
+},
+
+ansExplain:"Correct answer 'Doxology' hai kyunki God ki praise ko doxology kehte hain."
+},
+
+{
+q:"Custom of having many wives.",
+opt:["Monogamy","Bigamy","Polygamy","Matrimony"],
+ans:"Polygamy",
+
+explainQ:"Matlab ek aadmi ka ek se zyada wives rakhna.",
+
+optMeaning:{
+Monogamy:"Ek spouse rakhna",
+Bigamy:"Do shaadi ek saath",
+Polygamy:"Bahut wives rakhna",
+Matrimony:"Marriage"
+},
+
+ansExplain:"Correct answer 'Polygamy' hai kyunki many wives rakhne ki custom ko polygamy bolte hain."
+},
+
+{
+q:"Practice of a married woman having extra marital relationship.",
+opt:["Polygamy","Puberty","Lechery","Adultery"],
+ans:"Adultery",
+
+explainQ:"Matlab shaadi ke baad kisi aur ke saath illegal relationship rakhna.",
+
+optMeaning:{
+Polygamy:"Many spouses rakhna",
+Puberty:"Jawani ki age",
+Lechery:"Excessive lust",
+Adultery:"Extra marital relationship"
+},
+
+ansExplain:"Correct answer 'Adultery' hai kyunki marriage ke bahar relation ko adultery kehte hain."
+},
+
+{
+q:"The custom of having more than one husband at the same time.",
+opt:["Polygamy","Polyandry","Debauchery","Bigamy"],
+ans:"Polyandry",
+
+explainQ:"Matlab ek woman ka ek se zyada husbands rakhna.",
+
+optMeaning:{
+Polygamy:"Many spouses system",
+Polyandry:"Many husbands rakhna",
+Debauchery:"Immoral behavior",
+Bigamy:"Do shaadi ek saath"
+},
+
+ansExplain:"Correct answer 'Polyandry' hai kyunki multiple husbands ki custom ko polyandry bolte hain."
+},
+
+{
+q:"A woman whose husband is dead.",
+opt:["Widower","Spinster","Wedlock","Widow"],
+ans:"Widow",
+
+explainQ:"Matlab aisi aurat jiske husband ki death ho chuki ho.",
+
+optMeaning:{
+Widower:"Jiski wife mar chuki ho",
+Spinster:"Unmarried woman",
+Wedlock:"Marriage state",
+Widow:"Jiski husband ki death ho"
+},
+
+ansExplain:"Correct answer 'Widow' hai kyunki husband dead hone wali woman ko widow kehte hain."
+},
+
+{
+q:"Fear of marriage.",
+opt:["Gamophobia","Gynophobia","Anorexia","Androphobia"],
+ans:"Gamophobia",
+
+explainQ:"Matlab shaadi se dar lagna.",
+
+optMeaning:{
+Gamophobia:"Marriage ka fear",
+Gynophobia:"Women ka fear",
+Anorexia:"Eating disorder",
+Androphobia:"Men ka fear"
+},
+
+ansExplain:"Correct answer 'Gamophobia' hai kyunki marriage fear ko gamophobia bolte hain."
+},
+
+{
+q:"A man whose wife is dead and who has not married again.",
+opt:["Widower","Celibate","Widow","Married"],
+ans:"Widower",
+
+explainQ:"Matlab aisa aadmi jiski wife ki death ho gayi ho aur usne dubara shaadi na ki ho.",
+
+optMeaning:{
+Widower:"Jiski wife dead ho",
+Celibate:"Jo shaadi na kare",
+Widow:"Jiski husband dead ho",
+Married:"Shaadi-shuda"
+},
+
+ansExplain:"Correct answer 'Widower' hai kyunki wife dead hone wale man ko widower bolte hain."
+},
+
+{
+q:"One who hates marriage.",
+opt:["Misanthrope","Misogamist","Misogynist","Polygamist"],
+ans:"Misogamist",
+
+explainQ:"Matlab aisa vyakti jo marriage ko pasand nahi karta.",
+
+optMeaning:{
+Misanthrope:"Logon se nafrat karne wala",
+Misogamist:"Marriage se nafrat karne wala",
+Misogynist:"Women se nafrat karne wala",
+Polygamist:"Many spouses rakhne wala"
+},
+
+ansExplain:"Correct answer 'Misogamist' hai kyunki marriage hate karne wale ko misogamist kehte hain."
+},
+
+{
+q:"The state of being married to one person at a time.",
+opt:["Polygamy","Bigamy","Monogamy","Homogamy"],
+ans:"Monogamy",
+
+explainQ:"Matlab ek time par sirf ek spouse ke saath married rehna.",
+
+optMeaning:{
+Polygamy:"Many spouses",
+Bigamy:"Do shaadi ek saath",
+Monogamy:"Ek spouse marriage system",
+Homogamy:"Similar background marriage"
+},
+
+ansExplain:"Correct answer 'Monogamy' hai kyunki one-person marriage system ko monogamy bolte hain."
+},
+
+{
+q:"What is the term for being engaged to be married?",
+opt:["Wedded","Betrothed","Wedlocked","Affianced"],
+ans:"Betrothed",
+
+explainQ:"Matlab officially shaadi ke liye engaged hona.",
+
+optMeaning:{
+Wedded:"Shaadi-shuda",
+Betrothed:"Engaged to marry",
+Wedlocked:"Marriage state",
+Affianced:"Engaged person"
+},
+
+ansExplain:"Correct answer 'Betrothed' hai kyunki engaged to marry ko betrothed kehte hain."
+},
+
+{
+q:"What is the solemn promise made between spouses?",
+opt:["Vow","Oath","Pledge","Covenant"],
+ans:"Vow",
+
+explainQ:"Matlab husband-wife ke beech shaadi me kiya gaya sacred promise.",
+
+optMeaning:{
+Vow:"Sacred promise",
+Oath:"Kasam",
+Pledge:"Formal promise",
+Covenant:"Agreement"
+},
+
+ansExplain:"Correct answer 'Vow' hai kyunki marriage promises ko vows kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+{
+q:"Something which is considered to be very important.",
+opt:["Supplementary","Meagre","Cardinal","Scanty"],
+ans:"Cardinal",
+
+explainQ:"Matlab koi cheez jo bahut zyada important ho.",
+
+optMeaning:{
+Supplementary:"Extra ya additional",
+Meagre:"Bahut kam",
+Cardinal:"Bahut important",
+Scanty:"Insufficient / kam"
+},
+
+ansExplain:"Correct answer 'Cardinal' hai kyunki cardinal ka meaning very important hota hai."
+},
+
+{
+q:"The sovereign head of a state.",
+opt:["Monolith","Monotone","Monochrome","Monarch"],
+ans:"Monarch",
+
+explainQ:"Matlab desh ka supreme ruler ya king/queen.",
+
+optMeaning:{
+Monolith:"Ek bada stone structure",
+Monotone:"Single tone voice",
+Monochrome:"Single colour",
+Monarch:"King/Queen ruler"
+},
+
+ansExplain:"Correct answer 'Monarch' hai kyunki sovereign ruler ko monarch kehte hain."
+},
+
+{
+q:"Substance used for killing troublesome small animals like insects, mice etc.",
+opt:["Infanticide","Homicide","Fungicide","Pesticide"],
+ans:"Pesticide",
+
+explainQ:"Matlab insects ya harmful chhote animals ko maarne wali substance.",
+
+optMeaning:{
+Infanticide:"Baby killing",
+Homicide:"Human killing",
+Fungicide:"Fungus killing substance",
+Pesticide:"Pest killing substance"
+},
+
+ansExplain:"Correct answer 'Pesticide' hai kyunki pests ko maarne ke liye pesticide use hota hai."
+},
+
+{
+q:"A mass of snow, ice and rocks falling rapidly down a mountainside.",
+opt:["Glacier","Avalanche","Blizzard","Typhoon"],
+ans:"Avalanche",
+
+explainQ:"Matlab pahad se barf aur rocks ka tez girna.",
+
+optMeaning:{
+Glacier:"Ice river",
+Avalanche:"Snow slide",
+Blizzard:"Heavy snowstorm",
+Typhoon:"Cyclone storm"
+},
+
+ansExplain:"Correct answer 'Avalanche' hai kyunki rapidly falling snow mass ko avalanche bolte hain."
+},
+
+{
+q:"A person who is neither well experienced nor professional.",
+opt:["Amateur","Proficient","Veteran","Expert"],
+ans:"Amateur",
+
+explainQ:"Matlab jo professional ya experienced na ho.",
+
+optMeaning:{
+Amateur:"Non-professional beginner",
+Proficient:"Skilled",
+Veteran:"Highly experienced",
+Expert:"Specialist"
+},
+
+ansExplain:"Correct answer 'Amateur' hai kyunki inexperienced non-professional person ko amateur kehte hain."
+},
+
+{
+q:"A set of rooms specially in a hotel for the use of one person or his family.",
+opt:["Flat","Suite","Apartment","Abode"],
+ans:"Suite",
+
+explainQ:"Matlab hotel me connected luxury rooms ka set.",
+
+optMeaning:{
+Flat:"Normal residence",
+Suite:"Luxury room set",
+Apartment:"Living unit",
+Abode:"Home"
+},
+
+ansExplain:"Correct answer 'Suite' hai kyunki hotel ke connected rooms ko suite bolte hain."
+},
+
+{
+q:"Too great to be expressed or described in words.",
+opt:["Infallible","Ineffable","Indispensable","Indelible"],
+ans:"Ineffable",
+
+explainQ:"Matlab jo shabdon me describe na kiya ja sake.",
+
+optMeaning:{
+Infallible:"Never wrong",
+Ineffable:"Beyond words",
+Indispensable:"Very necessary",
+Indelible:"Cannot be erased"
+},
+
+ansExplain:"Correct answer 'Ineffable' hai kyunki jo words me express na ho sake use ineffable bolte hain."
+},
+
+{
+q:"A period of thousand years.",
+opt:["Millennium","Century","Decade","Centenary"],
+ans:"Millennium",
+
+explainQ:"Matlab hazaar saalon ka period.",
+
+optMeaning:{
+Millennium:"1000 years",
+Century:"100 years",
+Decade:"10 years",
+Centenary:"100th anniversary"
+},
+
+ansExplain:"Correct answer 'Millennium' hai kyunki thousand years ko millennium kehte hain."
+},
+
+{
+q:"A cruel and oppressive ruler.",
+opt:["Aristocrat","Democrat","Traitor","Tyrant"],
+ans:"Tyrant",
+
+explainQ:"Matlab bahut cruel aur zulm karne wala ruler.",
+
+optMeaning:{
+Aristocrat:"Noble class person",
+Democrat:"Democracy supporter",
+Traitor:"Deshdrohi",
+Tyrant:"Cruel ruler"
+},
+
+ansExplain:"Correct answer 'Tyrant' hai kyunki oppressive ruler ko tyrant bolte hain."
+},
+
+{
+q:"The original natives of a country.",
+opt:["Tribal","Savages","Cannibals","Aborigines"],
+ans:"Aborigines",
+
+explainQ:"Matlab kisi desh ke original native log.",
+
+optMeaning:{
+Tribal:"Tribe related",
+Savages:"Uncivilized people",
+Cannibals:"Human flesh eater",
+Aborigines:"Original natives"
+},
+
+ansExplain:"Correct answer 'Aborigines' hai kyunki original inhabitants ko aborigines kehte hain."
+},
+
+{
+q:"Soil deposited by flowing water.",
+opt:["Loam","Clay","Humus","Alluvium"],
+ans:"Alluvium",
+
+explainQ:"Matlab behte paani se jama hui mitti.",
+
+optMeaning:{
+Loam:"Fertile soil",
+Clay:"Sticky soil",
+Humus:"Organic soil matter",
+Alluvium:"Water deposited soil"
+},
+
+ansExplain:"Correct answer 'Alluvium' hai kyunki flowing water se deposit hui soil ko alluvium bolte hain."
+},
+
+{
+q:"One who accompanies somebody to protect him.",
+opt:["Escort","Companion","Guide","Defender"],
+ans:"Escort",
+
+explainQ:"Matlab kisi ko protection dene ke liye saath chalne wala.",
+
+optMeaning:{
+Escort:"Protective companion",
+Companion:"Saathi",
+Guide:"Raasta dikhane wala",
+Defender:"Protector"
+},
+
+ansExplain:"Correct answer 'Escort' hai kyunki protection ke saath accompany karne wale ko escort kehte hain."
+},
+
+{
+q:"One who is in charge of museum.",
+opt:["Supervisor","Caretaker","Warden","Curator"],
+ans:"Curator",
+
+explainQ:"Matlab museum ko manage karne wala person.",
+
+optMeaning:{
+Supervisor:"Nigrani karne wala",
+Caretaker:"Dekhbhal karne wala",
+Warden:"Officer in charge",
+Curator:"Museum manager"
+},
+
+ansExplain:"Correct answer 'Curator' hai kyunki museum incharge ko curator bolte hain."
+},
+
+{
+q:"A style full of words.",
+opt:["Pedantic","Verbose","Rhetorical","Abundant"],
+ans:"Verbose",
+
+explainQ:"Matlab unnecessary bahut zyada words use karne wali style.",
+
+optMeaning:{
+Pedantic:"Too detail-oriented",
+Verbose:"Wordy style",
+Rhetorical:"Effective speaking style",
+Abundant:"Plentiful"
+},
+
+ansExplain:"Correct answer 'Verbose' hai kyunki excessively wordy style verbose hoti hai."
+},
+
+{
+q:"Imposed a restriction on.",
+opt:["Constrained","Strained","Abstained","Contained"],
+ans:"Constrained",
+
+explainQ:"Matlab kisi par restriction ya limitation lagana.",
+
+optMeaning:{
+Constrained:"Restricted",
+Strained:"Tension me",
+Abstained:"Avoid kiya",
+Contained:"Andar rakha"
+},
+
+ansExplain:"Correct answer 'Constrained' hai kyunki restriction lagane ko constrained kehte hain."
+},
+
+{
+q:"An organism which lives in or on another organism.",
+opt:["Parasite","Host","Puerile","Sororicide"],
+ans:"Parasite",
+
+explainQ:"Matlab jo dusre organism par depend karke jeeta hai.",
+
+optMeaning:{
+Parasite:"Dependent organism",
+Host:"Jis par parasite rehta hai",
+Puerile:"Childish",
+Sororicide:"Sister killing"
+},
+
+ansExplain:"Correct answer 'Parasite' hai kyunki dusre organism par jeene wale ko parasite bolte hain."
+},
+
+{
+q:"The first model of a new device.",
+opt:["Prototype","Sculpture","Sample","Photograph"],
+ans:"Prototype",
+
+explainQ:"Matlab kisi new invention ka pehla model.",
+
+optMeaning:{
+Prototype:"First model",
+Sculpture:"Statue art",
+Sample:"Example piece",
+Photograph:"Photo"
+},
+
+ansExplain:"Correct answer 'Prototype' hai kyunki kisi device ke first working model ko prototype kehte hain."
+}
+ 
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

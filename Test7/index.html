@@ -1,0 +1,659 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+{
+q:"A child born after the death of his father.",
+opt:["Orphan","Pseudonym","Posthumous","Bigot"],
+ans:"Posthumous",
+
+explainQ:"Matlab aisa bachcha jo apne father ki death ke baad paida ho.",
+
+optMeaning:{
+Orphan:"Anath bachcha",
+Pseudonym:"Fake naam",
+Posthumous:"Death ke baad born/published",
+Bigot:"Narrow-minded person"
+},
+
+ansExplain:"Correct answer 'Posthumous' hai kyunki father ki death ke baad born child ko posthumous child bolte hain."
+},
+
+{
+q:"A speech made without preparation.",
+opt:["Parable","Eulogy","Extempore","Chronicle"],
+ans:"Extempore",
+
+explainQ:"Matlab bina taiyari ke diya gaya speech.",
+
+optMeaning:{
+Parable:"Moral story",
+Eulogy:"Praise speech",
+Extempore:"Without preparation speech",
+Chronicle:"Historical record"
+},
+
+ansExplain:"Correct answer 'Extempore' hai kyunki bina preparation ke speech ko extempore bolte hain."
+},
+
+{
+q:"Exaggerated claims, not meant to be taken seriously.",
+opt:["Hyperpyrexia","Hyperbole","Hypergamy","Hyperreal"],
+ans:"Hyperbole",
+
+explainQ:"Matlab badha-chadha kar boli gayi baat jo serious na ho.",
+
+optMeaning:{
+Hyperpyrexia:"Very high fever",
+Hyperbole:"Exaggeration",
+Hypergamy:"Higher status marriage",
+Hyperreal:"Extremely realistic"
+},
+
+ansExplain:"Correct answer 'Hyperbole' hai kyunki exaggerated statements ko hyperbole bolte hain."
+},
+
+{
+q:"A piece of a living tissue or plant that is transplanted surgically.",
+opt:["Gratis","Gourmet","Gracious","Graft"],
+ans:"Graft",
+
+explainQ:"Matlab body ya plant ka part jo transplant kiya jaye.",
+
+optMeaning:{
+Gratis:"Free of cost",
+Gourmet:"Food expert",
+Gracious:"Kind/polite",
+Graft:"Transplanted tissue"
+},
+
+ansExplain:"Correct answer 'Graft' hai kyunki transplanted tissue ko graft kehte hain."
+},
+
+{
+q:"Feeling or showing extreme tiredness.",
+opt:["Vitalised","Nervous","Weary","Drowsy"],
+ans:"Weary",
+
+explainQ:"Matlab bahut zyada thaka hua mehsoos karna.",
+
+optMeaning:{
+Vitalised:"Energetic",
+Nervous:"Ghabraya hua",
+Weary:"Extremely tired",
+Drowsy:"Neend aana"
+},
+
+ansExplain:"Correct answer 'Weary' hai kyunki bahut tired person ko weary bolte hain."
+},
+
+{
+q:"A person in love with himself.",
+opt:["Narcissist","Lunatic","Stoic","Polyglot"],
+ans:"Narcissist",
+
+explainQ:"Matlab jo khud se hi bahut pyaar kare.",
+
+optMeaning:{
+Narcissist:"Self-obsessed person",
+Lunatic:"Pagal vyakti",
+Stoic:"Emotion control karne wala",
+Polyglot:"Many languages speaker"
+},
+
+ansExplain:"Correct answer 'Narcissist' hai kyunki self-love wale person ko narcissist bolte hain."
+},
+
+{
+q:"Giving the worrying impression that something bad is going to happen.",
+opt:["Desolate","Suspicious","Ominous","Bleak"],
+ans:"Ominous",
+
+explainQ:"Matlab aisa feel dena ki kuch bura hone wala hai.",
+
+optMeaning:{
+Desolate:"Sunsaan",
+Suspicious:"Shakki",
+Ominous:"Bad sign wala",
+Bleak:"Hopeless/gloomy"
+},
+
+ansExplain:"Correct answer 'Ominous' hai kyunki bad event ka indication dene wali cheez ominous hoti hai."
+},
+
+{
+q:"Plants of a particular region.",
+opt:["Flora","Flinch","Fauna","Flotsam"],
+ans:"Flora",
+
+explainQ:"Matlab kisi region ke plants.",
+
+optMeaning:{
+Flora:"Plants of a region",
+Flinch:"Darna ya piche hatna",
+Fauna:"Animals of a region",
+Flotsam:"Water floating waste"
+},
+
+ansExplain:"Correct answer 'Flora' hai kyunki regional plants ko flora bolte hain."
+},
+
+{
+q:"A shortened version of a larger work.",
+opt:["Summary","Précis","Shorts","Abridgement"],
+ans:"Précis",
+
+explainQ:"Matlab kisi bade content ka short form.",
+
+optMeaning:{
+Summary:"Short overview",
+"Précis":"Concise shortened version",
+Shorts:"Chhote kapde/videos",
+Abridgement:"Condensed version"
+},
+
+ansExplain:"Correct answer 'Précis' hai kyunki concise short version ko précis bolte hain."
+},
+
+{
+q:"The man supervising the exam had a huge moustache.",
+opt:["Examiner","Curator","Controller","Invigilator"],
+ans:"Invigilator",
+
+explainQ:"Matlab exam hall me students ko supervise karne wala vyakti.",
+
+optMeaning:{
+Examiner:"Paper check karne wala",
+Curator:"Museum manager",
+Controller:"Control karne wala",
+Invigilator:"Exam supervisor"
+},
+
+ansExplain:"Correct answer 'Invigilator' hai kyunki exam supervise karne wale ko invigilator bolte hain."
+},
+
+{
+q:"Adjust or make right; correct, amend.",
+opt:["Recruit","Recreate","Recourse","Rectify"],
+ans:"Rectify",
+
+explainQ:"Matlab kisi galti ko sahi karna.",
+
+optMeaning:{
+Recruit:"Naya member banana",
+Recreate:"Dobara create karna",
+Recourse:"Help/source",
+Rectify:"Correct karna"
+},
+
+ansExplain:"Correct answer 'Rectify' hai kyunki mistake ko correct karna rectify hota hai."
+},
+
+{
+q:"Having or showing an excessively high opinion of one's appearance, abilities, or worth.",
+opt:["Superior","Vain","Otiose","Domineering"],
+ans:"Vain",
+
+explainQ:"Matlab apni beauty ya abilities par zyada ghamand karna.",
+
+optMeaning:{
+Superior:"Better/higher",
+Vain:"Over-proud person",
+Otiose:"Useless/inactive",
+Domineering:"Controlling nature"
+},
+
+ansExplain:"Correct answer 'Vain' hai kyunki over-proud person ko vain bolte hain."
+},
+
+{
+q:"The date when both, day and night are of approximately equal length.",
+opt:["Equilibrium","Equine","Equator","Equinox"],
+ans:"Equinox",
+
+explainQ:"Matlab wo din jab din aur raat lagbhag barabar hote hain.",
+
+optMeaning:{
+Equilibrium:"Balance state",
+Equine:"Horse related",
+Equator:"Earth middle line",
+Equinox:"Equal day-night date"
+},
+
+ansExplain:"Correct answer 'Equinox' hai kyunki equal day-night condition ko equinox bolte hain."
+},
+
+{
+q:"One who has the ability to do many different things.",
+opt:["Versatile","Adaptable","Expert","Specialist"],
+ans:"Versatile",
+
+explainQ:"Matlab jo bahut tarah ke kaam kar sake.",
+
+optMeaning:{
+Versatile:"Multi-talented",
+Adaptable:"Adjust karne wala",
+Expert:"Highly skilled",
+Specialist:"Specific field expert"
+},
+
+ansExplain:"Correct answer 'Versatile' hai kyunki many abilities wale ko versatile bolte hain."
+},
+
+{
+q:"A speech made without preparation.",
+opt:["Extempore","Rhetoric","Deliberation","Spontaneous"],
+ans:"Extempore",
+
+explainQ:"Matlab bina taiyari ke diya gaya speech.",
+
+optMeaning:{
+Extempore:"Without preparation speech",
+Rhetoric:"Effective speaking style",
+Deliberation:"Deep discussion",
+Spontaneous:"Natural/instant"
+},
+
+ansExplain:"Correct answer 'Extempore' hai kyunki unprepared speech ko extempore bolte hain."
+},
+
+{
+q:"One who mediates in a deal or complex situation.",
+opt:["Equaliser","Solicitor","Pacifier","Negotiator"],
+ans:"Negotiator",
+
+explainQ:"Matlab jo deal ya problem me beech-bachav kare.",
+
+optMeaning:{
+Equaliser:"Balance karne wala",
+Solicitor:"Lawyer",
+Pacifier:"Shant karne wala",
+Negotiator:"Deal mediator"
+},
+
+ansExplain:"Correct answer 'Negotiator' hai kyunki mediation karne wale ko negotiator bolte hain."
+},
+
+{
+q:"Aloud appeal or demand.",
+opt:["Protest","Entourage","Clamour","Gambit"],
+ans:"Clamour",
+
+explainQ:"Matlab zor se demand ya appeal karna.",
+
+optMeaning:{
+Protest:"Virodh",
+Entourage:"Saath chalne wala group",
+Clamour:"Loud demand/noise",
+Gambit:"Strategy move"
+},
+
+ansExplain:"Correct answer 'Clamour' hai kyunki loud demand ko clamour bolte hain."
+}
+ 
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

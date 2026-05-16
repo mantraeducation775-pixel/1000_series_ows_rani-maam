@@ -1,0 +1,642 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"A group of people.",
+opt:["Flock","Crowd","Brood","Herd"],
+ans:"Crowd",
+
+explainQ:"Matlab logon ka ek bada group.",
+
+optMeaning:{
+Flock:"Birds/sheep group",
+Crowd:"Group of people",
+Brood:"Group of young birds",
+Herd:"Group of animals"
+},
+
+ansExplain:"Correct answer 'Crowd' hai kyunki people ke group ko crowd bolte hain."
+},
+
+{
+q:"A room or large cupboard for storing food.",
+opt:["Almirah","Larder","Wardrobe","Bakery"],
+ans:"Larder",
+
+explainQ:"Matlab food store karne ki jagah ya cupboard.",
+
+optMeaning:{
+Almirah:"Cupboard",
+Larder:"Food storage room",
+Wardrobe:"Clothes cupboard",
+Bakery:"Bread shop"
+},
+
+ansExplain:"Correct answer 'Larder' hai kyunki food storage room ko larder bolte hain."
+},
+
+{
+q:"A spear used for hunting large fish.",
+opt:["Dagger","Lance","Harpoon","Sword"],
+ans:"Harpoon",
+
+explainQ:"Matlab badi machhli pakadne ke liye use hone wala spear.",
+
+optMeaning:{
+Dagger:"Small knife",
+Lance:"Long spear",
+Harpoon:"Fish hunting spear",
+Sword:"Talwar"
+},
+
+ansExplain:"Correct answer 'Harpoon' hai kyunki large fish hunting spear ko harpoon bolte hain."
+},
+
+{
+q:"Place where objects of importance are exhibited.",
+opt:["Museum","Exhibition","Treasury","Fair"],
+ans:"Museum",
+
+explainQ:"Matlab important aur historical objects display karne ki jagah.",
+
+optMeaning:{
+Museum:"Historical object place",
+Exhibition:"Display event",
+Treasury:"Money storage",
+Fair:"Mela"
+},
+
+ansExplain:"Correct answer 'Museum' hai kyunki important objects museum me rakhe jate hain."
+},
+
+{
+q:"Policy of racial discrimination.",
+opt:["Commonwealth","Diplomacy","Non-alignment","Apartheid"],
+ans:"Apartheid",
+
+explainQ:"Matlab race ke basis par discrimination ki policy.",
+
+optMeaning:{
+Commonwealth:"Group of nations",
+Diplomacy:"International relations",
+"Non-alignment":"Neutral policy",
+Apartheid:"Racial discrimination"
+},
+
+ansExplain:"Correct answer 'Apartheid' hai kyunki racial discrimination policy ko apartheid bolte hain."
+},
+
+{
+q:"A person who works in a shop that sells cut flowers and plants.",
+opt:["Dealer","Florist","Hawker","Vendor"],
+ans:"Florist",
+
+explainQ:"Matlab flower shop me flowers aur plants sell karne wala.",
+
+optMeaning:{
+Dealer:"Trader",
+Florist:"Flower seller",
+Hawker:"Street seller",
+Vendor:"Seller"
+},
+
+ansExplain:"Correct answer 'Florist' hai kyunki flower seller ko florist bolte hain."
+},
+
+{
+q:"A four-footed animal.",
+opt:["Biped","Reptile","Mammal","Quadruped"],
+ans:"Quadruped",
+
+explainQ:"Matlab chaar pair wala animal.",
+
+optMeaning:{
+Biped:"Two-legged animal",
+Reptile:"Creeping animal",
+Mammal:"Milk-giving animal",
+Quadruped:"Four-legged animal"
+},
+
+ansExplain:"Correct answer 'Quadruped' hai kyunki four-footed animals quadrupeds hote hain."
+},
+
+{
+q:"Adversity always presents opportunities for the examination of one's own conscious thoughts and feelings.",
+opt:["introspection","judgement","evaluation","cognition"],
+ans:"introspection",
+
+explainQ:"Matlab mushkil samay me apne thoughts aur feelings ko deeply examine karna.",
+
+optMeaning:{
+introspection:"Self-examination",
+judgement:"Decision making",
+evaluation:"Assessment",
+cognition:"Thinking ability"
+},
+
+ansExplain:"Correct answer 'introspection' hai kyunki self-thought examination ko introspection bolte hain."
+},
+
+{
+q:"The wide variety of shared and different personal and group characteristics among human beings.",
+opt:["Diversity","Viscosity","Community","Intensity"],
+ans:"Diversity",
+
+explainQ:"Matlab logon ke beech alag-alag qualities aur differences.",
+
+optMeaning:{
+Diversity:"Variety/differences",
+Viscosity:"Liquid thickness",
+Community:"Group of people",
+Intensity:"Strength"
+},
+
+ansExplain:"Correct answer 'Diversity' hai kyunki differences aur variety ko diversity bolte hain."
+},
+
+{
+q:"He was severe in his manner, due to his rigidly puritanical outlook.",
+opt:["austere","faithful","precise","authentic"],
+ans:"austere",
+
+explainQ:"Matlab uska behaviour strict aur simple tha.",
+
+optMeaning:{
+austere:"Strict/simple",
+faithful:"Loyal",
+precise:"Exact",
+authentic:"Genuine"
+},
+
+ansExplain:"Correct answer 'austere' hai kyunki strict aur rigid behaviour austere hota hai."
+},
+
+{
+q:"A floating container anchored to the sea bottom, so used for directing ships and warning them of possible danger.",
+opt:["Buoy","Deck","Cabin","Channel"],
+ans:"Buoy",
+
+explainQ:"Matlab sea me floating marker jo ships ko direction aur warning deta hai.",
+
+optMeaning:{
+Buoy:"Floating sea marker",
+Deck:"Ship floor",
+Cabin:"Ship room",
+Channel:"Water route"
+},
+
+ansExplain:"Correct answer 'Buoy' hai kyunki floating warning marker ko buoy bolte hain."
+},
+
+{
+q:"Social organisation where males are heads of families.",
+opt:["Matriarchy","Patriarchy","Polygamy","Hierarchy"],
+ans:"Patriarchy",
+
+explainQ:"Matlab society jahan males family head hote hain.",
+
+optMeaning:{
+Matriarchy:"Female-led society",
+Patriarchy:"Male-led society",
+Polygamy:"Many spouses system",
+Hierarchy:"Ranking system"
+},
+
+ansExplain:"Correct answer 'Patriarchy' hai kyunki male-dominated family system patriarchy hota hai."
+},
+
+{
+q:"The war resulted in ruthless killing of many people.",
+opt:["sacrilege","fratricide","carnage","murder"],
+ans:"carnage",
+
+explainQ:"Matlab war me bahut zyada brutal killing hui.",
+
+optMeaning:{
+sacrilege:"Religious disrespect",
+fratricide:"Killing brother",
+carnage:"Mass killing",
+murder:"Killing"
+},
+
+ansExplain:"Correct answer 'carnage' hai kyunki ruthless mass killing ko carnage bolte hain."
+},
+
+{
+q:"Jokes and funny remarks amongst friends.",
+opt:["Banter","Discussion","Meet","Saunter"],
+ans:"Banter",
+
+explainQ:"Matlab doston ke beech funny teasing aur jokes.",
+
+optMeaning:{
+Banter:"Playful jokes",
+Discussion:"Serious talk",
+Meet:"Gathering",
+Saunter:"Slow walk"
+},
+
+ansExplain:"Correct answer 'Banter' hai kyunki funny friendly jokes ko banter bolte hain."
+},
+
+{
+q:"A building containing interesting, rare, and old objects.",
+opt:["Auditorium","Museum","Stockroom","Mansion"],
+ans:"Museum",
+
+explainQ:"Matlab rare aur historical objects rakhne ki building.",
+
+optMeaning:{
+Auditorium:"Hall",
+Museum:"Historical object building",
+Stockroom:"Storage room",
+Mansion:"Large house"
+},
+
+ansExplain:"Correct answer 'Museum' hai kyunki rare objects museum me rakhe jate hain."
+},
+
+{
+q:"Dogs are known for possession of the quality of being faithful.",
+opt:["Honesty","genuineness","creditability","fidelity"],
+ans:"fidelity",
+
+explainQ:"Matlab dogs ki loyal aur faithful nature.",
+
+optMeaning:{
+Honesty:"Sachchai",
+genuineness:"Originality",
+creditability:"Trustworthiness",
+fidelity:"Faithfulness/loyalty"
+},
+
+ansExplain:"Correct answer 'fidelity' hai kyunki faithfulness ko fidelity bolte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

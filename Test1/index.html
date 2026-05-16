@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"A person who cannot read or write.",
+opt:["Scholar","Literate","Illiterate","Graduate"],
+ans:"Illiterate",
+
+explainQ:"Matlab aisa vyakti jo padhna ya likhna nahi jaanta.",
+
+optMeaning:{
+Scholar:"Bahut padha-likha vyakti",
+Literate:"Jo padh likh sakta ho",
+Illiterate:"Anpadh vyakti",
+Graduate:"Degree holder"
+},
+
+ansExplain:"Correct answer 'Illiterate' hai kyunki jo read aur write nahi kar sakta use illiterate kehte hain."
+},
+
+{
+q:"One who loves mankind.",
+opt:["Misogynist","Philanthropist","Optimist","Atheist"],
+ans:"Philanthropist",
+
+explainQ:"Matlab aisa insaan jo humanity aur logon ki help karna pasand karta ho.",
+
+optMeaning:{
+Misogynist:"Women se nafrat karne wala",
+Philanthropist:"Humanity lover aur helper",
+Optimist:"Positive soch wala",
+Atheist:"Bhagwan me vishwas na rakhne wala"
+},
+
+ansExplain:"Correct answer 'Philanthropist' hai kyunki mankind se pyaar aur help karne wale ko philanthropist bolte hain."
+},
+
+{
+q:"A person who is unable to pay debts.",
+opt:["Bankrupt","Rich","Lender","Creditor"],
+ans:"Bankrupt",
+
+explainQ:"Matlab aisa vyakti jo apna karz chukane me asamarth ho.",
+
+optMeaning:{
+Bankrupt:"Karz chukane me asamarth",
+Rich:"Ameer",
+Lender:"Paise udhaar dene wala",
+Creditor:"Jisko paise milne ho"
+},
+
+ansExplain:"Correct answer 'Bankrupt' hai kyunki debt pay na kar paane wale ko bankrupt kehte hain."
+},
+
+{
+q:"A speech delivered without preparation.",
+opt:["Debate","Lecture","Extempore","Seminar"],
+ans:"Extempore",
+
+explainQ:"Matlab bina tayari ke diya gaya speech.",
+
+optMeaning:{
+Debate:"Tark-vitark",
+Lecture:"Vyakhyan",
+Extempore:"Bina preparation ka speech",
+Seminar:"Educational meeting"
+},
+
+ansExplain:"Correct answer 'Extempore' hai kyunki bina preparation ke speech ko extempore bolte hain."
+},
+
+{
+q:"A person who travels from place to place.",
+opt:["Nomad","Hermit","Patriot","Native"],
+ans:"Nomad",
+
+explainQ:"Matlab aisa vyakti jo ek jagah permanently nahi rehta aur idhar-udhar ghoomta rehta hai.",
+
+optMeaning:{
+Nomad:"Ghumakkad vyakti",
+Hermit:"Akele rehne wala",
+Patriot:"Deshbhakt",
+Native:"Mool nivasi"
+},
+
+ansExplain:"Correct answer 'Nomad' hai kyunki travelling lifestyle wale ko nomad kehte hain."
+},
+
+{
+q:"A place where books are kept.",
+opt:["Museum","Library","Laboratory","Gallery"],
+ans:"Library",
+
+explainQ:"Matlab wo jagah jahan books rakhi jati hain.",
+
+optMeaning:{
+Museum:"Historical objects ki jagah",
+Library:"Books rakhne aur padhne ki jagah",
+Laboratory:"Experiment karne ki jagah",
+Gallery:"Art display place"
+},
+
+ansExplain:"Correct answer 'Library' hai kyunki books library me rakhi jati hain."
+},
+
+{
+q:"A person who eats too much.",
+opt:["Vegetarian","Glutton","Ascetic","Scholar"],
+ans:"Glutton",
+
+explainQ:"Matlab aisa vyakti jo bahut zyada khata ho.",
+
+optMeaning:{
+Vegetarian:"Shakahari",
+Glutton:"Bahut zyada khane wala",
+Ascetic:"Tyagi vyakti",
+Scholar:"Vidwan"
+},
+
+ansExplain:"Correct answer 'Glutton' hai kyunki excessively khane wale ko glutton bolte hain."
+},
+
+{
+q:"A government ruled by a king or queen.",
+opt:["Democracy","Monarchy","Republic","Dictatorship"],
+ans:"Monarchy",
+
+explainQ:"Matlab aisi government jahan raja ya rani ka rule hota hai.",
+
+optMeaning:{
+Democracy:"Janta ki government",
+Monarchy:"Raja/rani ka rule",
+Republic:"Ganatantra",
+Dictatorship:"Tanashahi rule"
+},
+
+ansExplain:"Correct answer 'Monarchy' hai kyunki king ya queen ke rule ko monarchy kehte hain."
+},
+
+{
+q:"One who cannot hear.",
+opt:["Blind","Mute","Deaf","Lame"],
+ans:"Deaf",
+
+explainQ:"Matlab aisa vyakti jo sun nahi sakta.",
+
+optMeaning:{
+Blind:"Jo dekh nahi sakta",
+Mute:"Jo bol nahi sakta",
+Deaf:"Jo sun nahi sakta",
+Lame:"Langda vyakti"
+},
+
+ansExplain:"Correct answer 'Deaf' hai kyunki hearing disabled person ko deaf bolte hain."
+},
+
+{
+q:"A person who knows many languages.",
+opt:["Bilingual","Multilingual","Linguist","Translator"],
+ans:"Multilingual",
+
+explainQ:"Matlab aisa vyakti jo kai languages jaanta ho.",
+
+optMeaning:{
+Bilingual:"Do bhaasha jaane wala",
+Multilingual:"Kai bhaasha jaane wala",
+Linguist:"Language expert",
+Translator:"Anuvaad karne wala"
+},
+
+ansExplain:"Correct answer 'Multilingual' hai kyunki many languages jaane wale ko multilingual bolte hain."
+},
+
+{
+q:"A person who compiles dictionaries.",
+opt:["Lexicographer","Biographer","Calligrapher","Geographer"],
+ans:"Lexicographer",
+
+explainQ:"Matlab dictionary banane wala vyakti.",
+
+optMeaning:{
+Lexicographer:"Dictionary writer",
+Biographer:"Jeevani likhne wala",
+Calligrapher:"Beautiful writing artist",
+Geographer:"Geography expert"
+},
+
+ansExplain:"Correct answer 'Lexicographer' hai kyunki dictionary compile karne wale ko lexicographer kehte hain."
+},
+
+{
+q:"A person who studies stars and planets.",
+opt:["Biologist","Astronomer","Historian","Geologist"],
+ans:"Astronomer",
+
+explainQ:"Matlab jo stars, planets aur space ka study karta ho.",
+
+optMeaning:{
+Biologist:"Biology expert",
+Astronomer:"Stars aur planets ka scientist",
+Historian:"History expert",
+Geologist:"Earth scientist"
+},
+
+ansExplain:"Correct answer 'Astronomer' hai kyunki space study karne wale ko astronomer bolte hain."
+},
+
+{
+q:"One who looks on the bright side of things.",
+opt:["Pessimist","Optimist","Realist","Coward"],
+ans:"Optimist",
+
+explainQ:"Matlab aisa vyakti jo har situation me positive side dekhta ho.",
+
+optMeaning:{
+Pessimist:"Negative soch wala",
+Optimist:"Positive soch wala",
+Realist:"Practical soch wala",
+Coward:"Darpok"
+},
+
+ansExplain:"Correct answer 'Optimist' hai kyunki positive thinker ko optimist kehte hain."
+},
+
+{
+q:"A person who hates mankind.",
+opt:["Philanthropist","Misogynist","Misanthrope","Atheist"],
+ans:"Misanthrope",
+
+explainQ:"Matlab aisa vyakti jo logon ya mankind ko pasand nahi karta.",
+
+optMeaning:{
+Philanthropist:"Humanity lover",
+Misogynist:"Women se nafrat karne wala",
+Misanthrope:"Mankind se nafrat karne wala",
+Atheist:"Bhagwan me vishwas na rakhne wala"
+},
+
+ansExplain:"Correct answer 'Misanthrope' hai kyunki mankind se hate karne wale ko misanthrope bolte hain."
+},
+
+{
+q:"A place where animals are kept.",
+opt:["Museum","Aquarium","Zoo","Library"],
+ans:"Zoo",
+
+explainQ:"Matlab wo jagah jahan janwaron ko rakha jata hai.",
+
+optMeaning:{
+Museum:"Historical objects ki jagah",
+Aquarium:"Fish rakhne ki jagah",
+Zoo:"Animals rakhne ki jagah",
+Library:"Books ki jagah"
+},
+
+ansExplain:"Correct answer 'Zoo' hai kyunki animals zoo me rakhe jate hain."
+},
+
+{
+q:"One who writes poems.",
+opt:["Poet","Author","Editor","Singer"],
+ans:"Poet",
+
+explainQ:"Matlab aisa vyakti jo kavita likhta ho.",
+
+optMeaning:{
+Poet:"Kavi",
+Author:"Lekhak",
+Editor:"Sudharne wala",
+Singer:"Gaane wala"
+},
+
+ansExplain:"Correct answer 'Poet' hai kyunki poems likhne wale ko poet bolte hain."
+}
+
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"A lover of mankind.",
+opt:["Recluse","Cynic","Psychiatrist","Philanthropist"],
+ans:"Philanthropist",
+
+explainQ:"Matlab jo insaniyat aur mankind se pyaar karta ho.",
+
+optMeaning:{
+Recluse:"Akele rehne wala",
+Cynic:"Negative soch wala",
+Psychiatrist:"Mental doctor",
+Philanthropist:"Humanity lover"
+},
+
+ansExplain:"Correct answer 'Philanthropist' hai kyunki mankind se pyaar karne wale ko philanthropist kehte hain."
+},
+
+{
+q:"Weak and cowardly.",
+opt:["Timid","Meek","Pusillanimous","Anxious"],
+ans:"Pusillanimous",
+
+explainQ:"Matlab bahut zyada darpok aur weak nature ka.",
+
+optMeaning:{
+Timid:"Shy/darpok",
+Meek:"Gentle",
+Pusillanimous:"Cowardly and weak",
+Anxious:"Worried"
+},
+
+ansExplain:"Correct answer 'Pusillanimous' hai kyunki weak aur cowardly person ko pusillanimous kehte hain."
+},
+
+{
+q:"An area/place in which dead bodies are buried.",
+opt:["Clementi","Cemetery","Mansion","Demise"],
+ans:"Cemetery",
+
+explainQ:"Matlab dead bodies ko bury karne ki jagah.",
+
+optMeaning:{
+Clementi:"Place name",
+Cemetery:"Burial ground",
+Mansion:"Large house",
+Demise:"Death"
+},
+
+ansExplain:"Correct answer 'Cemetery' hai kyunki dead bodies bury karne ki jagah ko cemetery bolte hain."
+},
+
+{
+q:"He was promoted to a higher position in the first year due to his careful nature and hard-working efforts.",
+opt:["extraordinary","diligence","elegance","business mindedness"],
+ans:"diligence",
+
+explainQ:"Matlab careful aur hardworking nature.",
+
+optMeaning:{
+extraordinary:"Exceptional",
+diligence:"Hard work and carefulness",
+elegance:"Gracefulness",
+"business mindedness":"Business thinking"
+},
+
+ansExplain:"Correct answer 'diligence' hai kyunki careful hard-working efforts ko diligence kehte hain."
+},
+
+{
+q:"A lively, cheerful outgoing person.",
+opt:["Extrovert","Ambivert","Introvert","Orator"],
+ans:"Extrovert",
+
+explainQ:"Matlab social aur outgoing nature wala person.",
+
+optMeaning:{
+Extrovert:"Outgoing person",
+Ambivert:"Both introvert-extrovert",
+Introvert:"Reserved person",
+Orator:"Public speaker"
+},
+
+ansExplain:"Correct answer 'Extrovert' hai kyunki cheerful outgoing person ko extrovert kehte hain."
+},
+
+{
+q:"The study of Man.",
+opt:["Anthropology","Biography","Autobiography","Biology"],
+ans:"Anthropology",
+
+explainQ:"Matlab human beings ka scientific study.",
+
+optMeaning:{
+Anthropology:"Study of humans",
+Biography:"Life story by others",
+Autobiography:"Self written life story",
+Biology:"Study of living things"
+},
+
+ansExplain:"Correct answer 'Anthropology' hai kyunki man/humans ke study ko anthropology kehte hain."
+},
+
+{
+q:"A film shown during the day, especially in the afternoon.",
+opt:["Theatre","Dramatics","Matinee","Cinema"],
+ans:"Matinee",
+
+explainQ:"Matlab daytime ya afternoon show.",
+
+optMeaning:{
+Theatre:"Performance hall",
+Dramatics:"Drama art",
+Matinee:"Daytime show",
+Cinema:"Movie hall"
+},
+
+ansExplain:"Correct answer 'Matinee' hai kyunki afternoon movie show ko matinee bolte hain."
+},
+
+{
+q:"Tin is easy to shape in any desired form.",
+opt:["rigid","immutable","malleable","gullible"],
+ans:"malleable",
+
+explainQ:"Matlab easily shape ya bend kiya ja sake.",
+
+optMeaning:{
+rigid:"Hard/stiff",
+immutable:"Cannot change",
+malleable:"Easily shaped",
+gullible:"Easily fooled"
+},
+
+ansExplain:"Correct answer 'malleable' hai kyunki easily shape hone wali cheez ko malleable kehte hain."
+},
+
+{
+q:"A list of books.",
+opt:["Bibliography","Catalogue","Lexicon","Manuscript"],
+ans:"Bibliography",
+
+explainQ:"Matlab books ki list.",
+
+optMeaning:{
+Bibliography:"List of books",
+Catalogue:"Item list",
+Lexicon:"Dictionary",
+Manuscript:"Handwritten document"
+},
+
+ansExplain:"Correct answer 'Bibliography' hai kyunki books ki list ko bibliography kehte hain."
+},
+
+{
+q:"The period of time in a person's life when they are developing into an adult.",
+opt:["Teenage","Adolescence","Childhood","Adultery"],
+ans:"Adolescence",
+
+explainQ:"Matlab childhood se adulthood me develop hone ka stage.",
+
+optMeaning:{
+Teenage:"Teen years",
+Adolescence:"Development stage to adulthood",
+Childhood:"Bachpan",
+Adultery:"Extramarital relation"
+},
+
+ansExplain:"Correct answer 'Adolescence' hai kyunki adult banne ki development stage ko adolescence bolte hain."
+},
+
+{
+q:"There was a huge fire for celebration on the occasion of Diwali.",
+opt:["Flash","Bonfire","Lohri","Firecracker"],
+ans:"Bonfire",
+
+explainQ:"Matlab celebration ke liye bada fire jalana.",
+
+optMeaning:{
+Flash:"Quick light",
+Bonfire:"Large outdoor fire",
+Lohri:"Festival",
+Firecracker:"Patakha"
+},
+
+ansExplain:"Correct answer 'Bonfire' hai kyunki celebration wali large fire ko bonfire kehte hain."
+},
+
+{
+q:"Consonance of sounds.",
+opt:["Orchestration","Woodwinds","Symphony","Troupe"],
+ans:"Symphony",
+
+explainQ:"Matlab harmonious musical sounds ka combination.",
+
+optMeaning:{
+Orchestration:"Music arrangement",
+Woodwinds:"Wind instruments",
+Symphony:"Harmonious sound combination",
+Troupe:"Group of performers"
+},
+
+ansExplain:"Correct answer 'Symphony' hai kyunki harmonious sound combination ko symphony bolte hain."
+},
+
+{
+q:"A doubtful look or examination of one's motives.",
+opt:["Introspect","Suspect","Circumspect","Retrospect"],
+ans:"Circumspect",
+
+explainQ:"Matlab carefully aur doubtfully examine karna.",
+
+optMeaning:{
+Introspect:"Self examine",
+Suspect:"Doubt karna",
+Circumspect:"Careful and cautious",
+Retrospect:"Looking back"
+},
+
+ansExplain:"Correct answer 'Circumspect' hai kyunki cautious examination ko circumspect kehte hain."
+},
+
+{
+q:"One who does not believe in God.",
+opt:["Atheist","Priest","Catholic","Reverent"],
+ans:"Atheist",
+
+explainQ:"Matlab jo God me believe nahi karta.",
+
+optMeaning:{
+Atheist:"Non-believer in God",
+Priest:"Religious leader",
+Catholic:"Christian community member",
+Reverent:"Respectful"
+},
+
+ansExplain:"Correct answer 'Atheist' hai kyunki God me belief na rakhne wale ko atheist kehte hain."
+},
+
+{
+q:"Vivacious and enthusiastic.",
+opt:["Introverted","Brazen","Rowdy","Effervescent"],
+ans:"Effervescent",
+
+explainQ:"Matlab bahut lively aur energetic personality.",
+
+optMeaning:{
+Introverted:"Reserved",
+Brazen:"Bold/shameless",
+Rowdy:"Noisy",
+Effervescent:"Lively and enthusiastic"
+},
+
+ansExplain:"Correct answer 'Effervescent' hai kyunki lively enthusiastic nature ko effervescent bolte hain."
+},
+
+{
+q:"Dwarfed varieties of trees and shrubs in pots.",
+opt:["Bonafide","Bonsai","Orchard","Botanical"],
+ans:"Bonsai",
+
+explainQ:"Matlab chhote pots me ugaye gaye mini trees.",
+
+optMeaning:{
+Bonafide:"Genuine",
+Bonsai:"Miniature tree",
+Orchard:"Fruit garden",
+Botanical:"Plant related"
+},
+
+ansExplain:"Correct answer 'Bonsai' hai kyunki miniature potted trees ko bonsai bolte hain."
+},
+
+{
+q:"The patronage bestowed in consideration of family relationships and not of merit.",
+opt:["Egotism","Neologism","Mannerism","Nepotism"],
+ans:"Nepotism",
+
+explainQ:"Matlab family relation ki wajah se favour dena.",
+
+optMeaning:{
+Egotism:"Self importance",
+Neologism:"New word",
+Mannerism:"Habitual style",
+Nepotism:"Family favouritism"
+},
+
+ansExplain:"Correct answer 'Nepotism' hai kyunki relatives ko favour dene ko nepotism kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

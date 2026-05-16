@@ -1,0 +1,676 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"To die without having made a will.",
+opt:["intestate","insolvent","intaglio","inveterate"],
+ans:"intestate",
+
+explainQ:"Matlab bina will banaye mar jaana.",
+
+optMeaning:{
+intestate:"Bina will ke marna",
+insolvent:"Karz na chuka paana",
+intaglio:"Engraving art style",
+inveterate:"Purani pakki aadat wala"
+},
+
+ansExplain:"Correct answer 'intestate' hai kyunki bina will banaye marne ko intestate kehte hain."
+},
+
+{
+q:"An extremely happy, peaceful, or picturesque period or situation.",
+opt:["idyll","sinecure","perquisite","prerogatives"],
+ans:"idyll",
+
+explainQ:"Matlab bahut shaant, khush aur sundar situation ya life period.",
+
+optMeaning:{
+idyll:"Perfect peaceful situation",
+sinecure:"Aasan job with good salary",
+perquisite:"Extra benefit",
+prerogatives:"Special rights"
+},
+
+ansExplain:"Correct answer 'idyll' hai kyunki ye peaceful aur happy situation ko describe karta hai."
+},
+
+{
+q:"A person who manages the financial affairs of a college or school.",
+opt:["bursar","philanthropy","benevolence","turnstile"],
+ans:"bursar",
+
+explainQ:"Matlab school ya college ka financial manager.",
+
+optMeaning:{
+bursar:"Finance manager of school/college",
+philanthropy:"Humanity ki help",
+benevolence:"Kindness",
+turnstile:"Rotating gate"
+},
+
+ansExplain:"Correct answer 'bursar' hai kyunki bursar institution ke finances handle karta hai."
+},
+
+{
+q:"One who is bad in spelling.",
+opt:["compositor","stoker","cacographist","shipwright"],
+ans:"cacographist",
+
+explainQ:"Matlab jo spelling galat likhne ki aadat rakhta ho.",
+
+optMeaning:{
+compositor:"Printing worker",
+stoker:"Fuel daalne wala",
+cacographist:"Bad spelling writer",
+shipwright:"Ship banane wala"
+},
+
+ansExplain:"Correct answer 'cacographist' hai kyunki iska meaning poor speller hota hai."
+},
+
+{
+q:"A book or paper written in hand.",
+opt:["edition","thesis","manuscript","scripture"],
+ans:"manuscript",
+
+explainQ:"Matlab haath se likha hua document ya book.",
+
+optMeaning:{
+edition:"Published version",
+thesis:"Research paper",
+manuscript:"Handwritten document",
+scripture:"Religious writing"
+},
+
+ansExplain:"Correct answer 'manuscript' hai kyunki handwritten document ko manuscript kehte hain."
+},
+
+{
+q:"A disorderly crowd of people.",
+opt:["spectators","pedestrians","lunatics","mob"],
+ans:"mob",
+
+explainQ:"Matlab bheed jo control me na ho aur disorderly ho.",
+
+optMeaning:{
+spectators:"Dekhne wale log",
+pedestrians:"Paidal chalne wale",
+lunatics:"Pagal log",
+mob:"Uncontrolled crowd"
+},
+
+ansExplain:"Correct answer 'mob' hai kyunki disorderly crowd ko mob bolte hain."
+},
+
+{
+q:"A person who lives for pleasure.",
+opt:["hedonist","materialist","atheist","philanthropist"],
+ans:"hedonist",
+
+explainQ:"Matlab aisa vyakti jo sirf enjoyment aur pleasure ke liye jeeta ho.",
+
+optMeaning:{
+hedonist:"Pleasure-loving person",
+materialist:"Material things ko importance dene wala",
+atheist:"God me believe na karne wala",
+philanthropist:"Humanity helper"
+},
+
+ansExplain:"Correct answer 'hedonist' hai kyunki pleasure-loving person ko hedonist kehte hain."
+},
+
+{
+q:"Only on the surface of something.",
+opt:["Superficial","Superseding","Superlative","Supercilious"],
+ans:"Superficial",
+
+explainQ:"Matlab sirf upar-upar se hona, gehraayi na hona.",
+
+optMeaning:{
+Superficial:"Surface level",
+Superseding:"Replace karna",
+Superlative:"Sabse best",
+Supercilious:"Proud attitude wala"
+},
+
+ansExplain:"Correct answer 'Superficial' hai kyunki iska meaning surface level hota hai."
+},
+
+{
+q:"No longer in use.",
+opt:["Obsolete","Original","Obscure","Oriental"],
+ans:"Obsolete",
+
+explainQ:"Matlab jo ab use me nahi raha.",
+
+optMeaning:{
+Obsolete:"Outdated / no longer used",
+Original:"Asli",
+Obscure:"Unclear",
+Oriental:"Eastern related"
+},
+
+ansExplain:"Correct answer 'Obsolete' hai kyunki outdated cheez ko obsolete kehte hain."
+},
+
+{
+q:"Made of artificial substance or material.",
+opt:["Offensive","Authentic","Synthetic","Expensive"],
+ans:"Synthetic",
+
+explainQ:"Matlab artificial material se bana hua.",
+
+optMeaning:{
+Offensive:"Bura lagne wala",
+Authentic:"Asli",
+Synthetic:"Artificial",
+Expensive:"Mehnga"
+},
+
+ansExplain:"Correct answer 'Synthetic' hai kyunki artificial material ko synthetic bolte hain."
+},
+
+{
+q:"One who possesses several talents.",
+opt:["Versatile","Virtuous","Verbose","Virtual"],
+ans:"Versatile",
+
+explainQ:"Matlab jiske paas kai talents ya skills ho.",
+
+optMeaning:{
+Versatile:"Multi-talented",
+Virtuous:"Achhe character wala",
+Verbose:"Bahut zyada bolne wala",
+Virtual:"Digital"
+},
+
+ansExplain:"Correct answer 'Versatile' hai kyunki multi-talented person versatile hota hai."
+},
+
+{
+q:"Study of diseases.",
+opt:["Etymology","Anthology","Neurology","Pathology"],
+ans:"Pathology",
+
+explainQ:"Matlab diseases ka scientific study.",
+
+optMeaning:{
+Etymology:"Word origin study",
+Anthology:"Collection of writings",
+Neurology:"Nervous system study",
+Pathology:"Disease study"
+},
+
+ansExplain:"Correct answer 'Pathology' hai kyunki diseases ka study pathology kehlata hai."
+},
+
+{
+q:"Central character in a story or play.",
+opt:["Protagonist","Contender","Adversary","Emulator"],
+ans:"Protagonist",
+
+explainQ:"Matlab story ya play ka main character.",
+
+optMeaning:{
+Protagonist:"Main character",
+Contender:"Competitor",
+Adversary:"Enemy",
+Emulator:"Imitator"
+},
+
+ansExplain:"Correct answer 'Protagonist' hai kyunki main character ko protagonist bolte hain."
+},
+
+{
+q:"A long wooden seat with a back for people to sit on in a church.",
+opt:["Altar","Pew","Aisle","Pulpit"],
+ans:"Pew",
+
+explainQ:"Matlab church me baithne wali lambi wooden bench.",
+
+optMeaning:{
+Altar:"Prayer table",
+Pew:"Church bench",
+Aisle:"Walking passage",
+Pulpit:"Speaking platform"
+},
+
+ansExplain:"Correct answer 'Pew' hai kyunki church ki seating bench ko pew bolte hain."
+},
+
+{
+q:"A decision on which one cannot go back.",
+opt:["Irrevocable","Improbable","Incorrigible","Incredible"],
+ans:"Irrevocable",
+
+explainQ:"Matlab aisa decision jo badla na ja sake.",
+
+optMeaning:{
+Irrevocable:"Cannot be changed",
+Improbable:"Unlikely",
+Incorrigible:"Impossible to reform",
+Incredible:"Amazing"
+},
+
+ansExplain:"Correct answer 'Irrevocable' hai kyunki irreversible decision ko irrevocable kehte hain."
+},
+
+{
+q:"An entertainer who performs difficult physical feats.",
+opt:["Artisan","Artist","Archer","Acrobat"],
+ans:"Acrobat",
+
+explainQ:"Matlab jo difficult body stunts perform karta hai.",
+
+optMeaning:{
+Artisan:"Craft worker",
+Artist:"Kalaakar",
+Archer:"Teer chalane wala",
+Acrobat:"Stunt performer"
+},
+
+ansExplain:"Correct answer 'Acrobat' hai kyunki difficult physical stunts karne wale ko acrobat kehte hain."
+},
+
+{
+q:"To free from restraint.",
+opt:["Subjugate","Escalate","Emancipate","Validate"],
+ans:"Emancipate",
+
+explainQ:"Matlab kisi ko bandhan ya control se azaad karna.",
+
+optMeaning:{
+Subjugate:"Control karna",
+Escalate:"Badhana",
+Emancipate:"Free karna",
+Validate:"Confirm karna"
+},
+
+ansExplain:"Correct answer 'Emancipate' hai kyunki restraint se free karne ko emancipate bolte hain."
+},
+
+{
+q:"Strong dislike between two persons.",
+opt:["Tolerance","Antipathy","Adoration","Rivalry"],
+ans:"Antipathy",
+
+explainQ:"Matlab do logon ke beech strong dislike ya hatred.",
+
+optMeaning:{
+Tolerance:"Sahan karna",
+Antipathy:"Strong dislike",
+Adoration:"Bahut pyaar",
+Rivalry:"Competition"
+},
+
+ansExplain:"Correct answer 'Antipathy' hai kyunki strong dislike ko antipathy kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"Anything written in a letter after it is signed.",
+opt:["Posterity","Postdiction","Postscript","Corrigendum"],
+ans:"Postscript",
+
+explainQ:"Matlab letter sign karne ke baad likha gaya extra message.",
+
+optMeaning:{
+Posterity:"Future generations",
+Postdiction:"Past prediction",
+Postscript:"Letter ke end me extra note",
+Corrigendum:"Correction"
+},
+
+ansExplain:"Correct answer 'Postscript' hai kyunki signature ke baad likha note postscript kehlata hai."
+},
+
+{
+q:"The policy of extending a country’s empire and influence.",
+opt:["Imperialism","Capitalism","Internationalism","Communism"],
+ans:"Imperialism",
+
+explainQ:"Matlab kisi desh ka apni power aur empire ko dusre areas tak badhana.",
+
+optMeaning:{
+Imperialism:"Empire expansion policy",
+Capitalism:"Private business economy",
+Internationalism:"Global cooperation",
+Communism:"Common ownership system"
+},
+
+ansExplain:"Correct answer 'Imperialism' hai kyunki empire expansion policy ko imperialism bolte hain."
+},
+
+{
+q:"Part of a church in which bells hang.",
+opt:["Minaret","Chapel","Belfry","Spire"],
+ans:"Belfry",
+
+explainQ:"Matlab church ka wo hissa jahan bells lagi hoti hain.",
+
+optMeaning:{
+Minaret:"Mosque tower",
+Chapel:"Small church",
+Belfry:"Bell tower",
+Spire:"Pointed tower"
+},
+
+ansExplain:"Correct answer 'Belfry' hai kyunki church bells belfry me hoti hain."
+},
+
+{
+q:"Mania for talking.",
+opt:["Logomania","Pyromania","Biblomania","Kleptomania"],
+ans:"Logomania",
+
+explainQ:"Matlab bahut zyada bolne ki obsession.",
+
+optMeaning:{
+Logomania:"Talking obsession",
+Pyromania:"Fire obsession",
+Biblomania:"Book obsession",
+Kleptomania:"Stealing obsession"
+},
+
+ansExplain:"Correct answer 'Logomania' hai kyunki excessive talking habit ko logomania bolte hain."
+},
+
+{
+q:"An extremely deep crack or opening in the ground.",
+opt:["Chasm","Aperture","Ditch","Pit"],
+ans:"Chasm",
+
+explainQ:"Matlab zameen me bahut gehri daraar ya opening.",
+
+optMeaning:{
+Chasm:"Deep crack",
+Aperture:"Opening",
+Ditch:"Nala/trench",
+Pit:"Hole"
+},
+
+ansExplain:"Correct answer 'Chasm' hai kyunki deep crack ko chasm bolte hain."
+},
+
+{
+q:"List of heading of the business to be transacted at a meeting.",
+opt:["Schedule","Agenda","Proceeding","Excerpts"],
+ans:"Agenda",
+
+explainQ:"Matlab meeting me discuss hone wale topics ki list.",
+
+optMeaning:{
+Schedule:"Time plan",
+Agenda:"Meeting topics list",
+Proceeding:"Meeting actions",
+Excerpts:"Short extracts"
+},
+
+ansExplain:"Correct answer 'Agenda' hai kyunki meeting topics list ko agenda bolte hain."
+},
+
+{
+q:"Person who brings an action at law.",
+opt:["Plaintiff","Litigant","Deponent","Defendant"],
+ans:"Plaintiff",
+
+explainQ:"Matlab court me case file karne wala vyakti.",
+
+optMeaning:{
+Plaintiff:"Case file karne wala",
+Litigant:"Court case person",
+Deponent:"Statement dene wala",
+Defendant:"Accused person"
+},
+
+ansExplain:"Correct answer 'Plaintiff' hai kyunki legal action shuru karne wale ko plaintiff bolte hain."
+},
+
+{
+q:"Lottery in which an article is assigned by lot to one of those buying tickets.",
+opt:["Auction","Raffle","Audit","Transit"],
+ans:"Raffle",
+
+explainQ:"Matlab ticket draw ke through prize dene wali lottery.",
+
+optMeaning:{
+Auction:"Bidding sale",
+Raffle:"Prize lottery",
+Audit:"Account checking",
+Transit:"Movement"
+},
+
+ansExplain:"Correct answer 'Raffle' hai kyunki lottery-based prize draw ko raffle bolte hain."
+},
+
+{
+q:"Gift left by will.",
+opt:["Alimony","Parsimony","Legacy","Property"],
+ans:"Legacy",
+
+explainQ:"Matlab will ke through chhodi gayi property ya gift.",
+
+optMeaning:{
+Alimony:"Divorce allowance",
+Parsimony:"Extreme saving",
+Legacy:"Inheritance gift",
+Property:"Asset"
+},
+
+ansExplain:"Correct answer 'Legacy' hai kyunki will me diya gift legacy hota hai."
+},
+
+{
+q:"Fear of getting fat makes young girls stop eating resulting in harmful effect.",
+opt:["Gynaephobia","Anorexia","Androphobia","Hydrophobia"],
+ans:"Anorexia",
+
+explainQ:"Matlab mota hone ke dar se khana bandh kar dena.",
+
+optMeaning:{
+Gynaephobia:"Fear of women",
+Anorexia:"Eating disorder",
+Androphobia:"Fear of men",
+Hydrophobia:"Fear of water"
+},
+
+ansExplain:"Correct answer 'Anorexia' hai kyunki eating disorder ko anorexia bolte hain."
+},
+
+{
+q:"To give one’s authority to another.",
+opt:["Designate","Represent","Assign","Delegate"],
+ans:"Delegate",
+
+explainQ:"Matlab apni authority kisi aur ko dena.",
+
+optMeaning:{
+Designate:"Nominate",
+Represent:"Act on behalf",
+Assign:"Allocate",
+Delegate:"Transfer authority"
+},
+
+ansExplain:"Correct answer 'Delegate' hai kyunki authority transfer karna delegate karna hota hai."
+},
+
+{
+q:"An instrument for measuring the force of the wind.",
+opt:["Barometer","Sphygmomanometer","Telescope","Anemometer"],
+ans:"Anemometer",
+
+explainQ:"Matlab hawa ki speed/force measure karne ka instrument.",
+
+optMeaning:{
+Barometer:"Air pressure meter",
+Sphygmomanometer:"Blood pressure instrument",
+Telescope:"Far object viewer",
+Anemometer:"Wind speed meter"
+},
+
+ansExplain:"Correct answer 'Anemometer' hai kyunki wind force measure karne ke liye anemometer use hota hai."
+},
+
+{
+q:"A place where clothes are kept.",
+opt:["Closet","Drawer","Wardrobe","Cupboard"],
+ans:"Wardrobe",
+
+explainQ:"Matlab kapde rakhne ki jagah ya cupboard.",
+
+optMeaning:{
+Closet:"Small storage room",
+Drawer:"Sliding box",
+Wardrobe:"Clothes cupboard",
+Cupboard:"General storage cabinet"
+},
+
+ansExplain:"Correct answer 'Wardrobe' hai kyunki clothes wardrobe me rakhe jate hain."
+},
+
+{
+q:"That cannot be altered or withdrawn.",
+opt:["Irrevocable","Irretrievable","Irrefutable","Irresistible"],
+ans:"Irrevocable",
+
+explainQ:"Matlab jo badla ya wapas nahi liya ja sakta.",
+
+optMeaning:{
+Irrevocable:"Cannot be changed/recalled",
+Irretrievable:"Cannot be recovered",
+Irrefutable:"Cannot be denied",
+Irresistible:"Impossible to resist"
+},
+
+ansExplain:"Correct answer 'Irrevocable' hai kyunki irreversible decision ko irrevocable bolte hain."
+},
+
+{
+q:"A round or cylindrical container used for storing things such as food, chemicals or rolls of film.",
+opt:["Tankard","Canister","Vessel","Casket"],
+ans:"Canister",
+
+explainQ:"Matlab storage ke liye use hone wala cylindrical container.",
+
+optMeaning:{
+Tankard:"Large mug",
+Canister:"Storage container",
+Vessel:"Container/ship",
+Casket:"Small box"
+},
+
+ansExplain:"Correct answer 'Canister' hai kyunki cylindrical storage container ko canister bolte hain."
+},
+
+{
+q:"To scold or rebuke somebody.",
+opt:["Chicanery","Chide","Caress","Carnage"],
+ans:"Chide",
+
+explainQ:"Matlab kisi ko daantna ya scold karna.",
+
+optMeaning:{
+Chicanery:"Deception",
+Chide:"Scold",
+Caress:"Affectionate touch",
+Carnage:"Mass killing"
+},
+
+ansExplain:"Correct answer 'Chide' hai kyunki daantna ya rebuke karna chide hota hai."
+},
+
+{
+q:"Excessive similarity or resemblance with anything or anyone.",
+opt:["Affinity","Ambiguity","Affirmation","Affliction"],
+ans:"Affinity",
+
+explainQ:"Matlab kisi cheez ya vyakti se strong similarity ya connection.",
+
+optMeaning:{
+Affinity:"Strong similarity/connection",
+Ambiguity:"Unclear meaning",
+Affirmation:"Confirmation",
+Affliction:"Pain/trouble"
+},
+
+ansExplain:"Correct answer 'Affinity' hai kyunki resemblance ya close relation ko affinity bolte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

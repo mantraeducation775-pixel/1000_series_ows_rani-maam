@@ -1,0 +1,676 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"A cruel and oppressive ruler.",
+opt:["Aristocrat","Democrat","Traitor","Tyrant"],
+ans:"Tyrant",
+
+explainQ:"Matlab bahut cruel aur zulm karne wala ruler.",
+
+optMeaning:{
+Aristocrat:"High-class noble person",
+Democrat:"Democracy supporter",
+Traitor:"Deshdrohi",
+Tyrant:"Cruel ruler"
+},
+
+ansExplain:"Correct answer 'Tyrant' hai kyunki oppressive ruler ko tyrant bolte hain."
+},
+
+{
+q:"The original natives of a country.",
+opt:["Tribal","Savages","Cannibals","Aborigines"],
+ans:"Aborigines",
+
+explainQ:"Matlab kisi desh ke original ya earliest inhabitants.",
+
+optMeaning:{
+Tribal:"Tribe se related",
+Savages:"Uncivilized people",
+Cannibals:"Human flesh eater",
+Aborigines:"Original natives"
+},
+
+ansExplain:"Correct answer 'Aborigines' hai kyunki original natives ko aborigines bolte hain."
+},
+
+{
+q:"Soil deposited by flowing water.",
+opt:["Loam","Clay","Humus","Alluvium"],
+ans:"Alluvium",
+
+explainQ:"Matlab nadi ke pani ke flow se jama hui mitti.",
+
+optMeaning:{
+Loam:"Fertile soil",
+Clay:"Sticky soil",
+Humus:"Organic soil matter",
+Alluvium:"River deposited soil"
+},
+
+ansExplain:"Correct answer 'Alluvium' hai kyunki flowing water se deposited soil alluvium hoti hai."
+},
+
+{
+q:"One who accompanies somebody to protect him.",
+opt:["Escort","Companion","Guide","Defender"],
+ans:"Escort",
+
+explainQ:"Matlab protection ke liye kisi ke saath chalne wala person.",
+
+optMeaning:{
+Escort:"Protective companion",
+Companion:"Saathi",
+Guide:"Path dikhane wala",
+Defender:"Protector"
+},
+
+ansExplain:"Correct answer 'Escort' hai kyunki security companion ko escort bolte hain."
+},
+
+{
+q:"To walk aimlessly.",
+opt:["Slither","Crawl","Sprint","Amble"],
+ans:"Amble",
+
+explainQ:"Matlab bina kisi hurry ke dheere-dheere chalna.",
+
+optMeaning:{
+Slither:"Slide karna",
+Crawl:"Rengna",
+Sprint:"Fast daudna",
+Amble:"Slow relaxed walk"
+},
+
+ansExplain:"Correct answer 'Amble' hai kyunki relaxed slow walk ko amble bolte hain."
+},
+
+{
+q:"The study of earthquakes.",
+opt:["Seismology","Geography","Topography","Geology"],
+ans:"Seismology",
+
+explainQ:"Matlab earthquakes ka scientific study.",
+
+optMeaning:{
+Seismology:"Earthquake study",
+Geography:"Earth study",
+Topography:"Land surface mapping",
+Geology:"Rocks and earth study"
+},
+
+ansExplain:"Correct answer 'Seismology' hai kyunki earthquakes ke study ko seismology bolte hain."
+},
+
+{
+q:"Walk or move at a slow, relaxed pace.",
+opt:["Prance","Strut","Romp","Amble"],
+ans:"Amble",
+
+explainQ:"Matlab relaxed aur slow pace me chalna.",
+
+optMeaning:{
+Prance:"Proud style me jump walk",
+Strut:"Style se chalna",
+Romp:"Playfully move",
+Amble:"Slow relaxed walk"
+},
+
+ansExplain:"Correct answer 'Amble' hai kyunki slow relaxed walk ko amble bolte hain."
+},
+
+{
+q:"One who supervises students in an examination hall.",
+opt:["Teacher","Inspector","Invigilator","Examinee"],
+ans:"Invigilator",
+
+explainQ:"Matlab exam hall me students ko supervise karne wala.",
+
+optMeaning:{
+Teacher:"Adhyapak",
+Inspector:"Checking officer",
+Invigilator:"Exam supervisor",
+Examinee:"Exam dene wala"
+},
+
+ansExplain:"Correct answer 'Invigilator' hai kyunki exam supervisor ko invigilator bolte hain."
+},
+
+{
+q:"A glass container to keep fish.",
+opt:["Beaker","Vase","Aquarium","Atrium"],
+ans:"Aquarium",
+
+explainQ:"Matlab machhli rakhne ka glass tank.",
+
+optMeaning:{
+Beaker:"Lab container",
+Vase:"Flower pot",
+Aquarium:"Fish tank",
+Atrium:"Large hall"
+},
+
+ansExplain:"Correct answer 'Aquarium' hai kyunki fish container ko aquarium bolte hain."
+},
+
+{
+q:"A sound that cannot be heard.",
+opt:["Indelible","Inaudible","Inedible","Audible"],
+ans:"Inaudible",
+
+explainQ:"Matlab aisi sound jo sunai na de.",
+
+optMeaning:{
+Indelible:"Cannot be erased",
+Inaudible:"Cannot be heard",
+Inedible:"Cannot be eaten",
+Audible:"Can be heard"
+},
+
+ansExplain:"Correct answer 'Inaudible' hai kyunki unheard sound inaudible hoti hai."
+},
+
+{
+q:"Indifferent to pleasure and pain.",
+opt:["Cynic","Stoic","Lusty","Prudent"],
+ans:"Stoic",
+
+explainQ:"Matlab sukh-dukh me same rehne wala person.",
+
+optMeaning:{
+Cynic:"Negative thinker",
+Stoic:"Emotionally unaffected",
+Lusty:"Full of desire",
+Prudent:"Careful"
+},
+
+ansExplain:"Correct answer 'Stoic' hai kyunki emotions se unaffected person stoic hota hai."
+},
+
+{
+q:"Formally put an end to a system, practice, or institution.",
+opt:["Destroy","Abolish","Stop","Kill"],
+ans:"Abolish",
+
+explainQ:"Matlab officially kisi system ko khatam kar dena.",
+
+optMeaning:{
+Destroy:"Tod dena",
+Abolish:"Officially end karna",
+Stop:"Rokna",
+Kill:"Maar dena"
+},
+
+ansExplain:"Correct answer 'Abolish' hai kyunki officially end karne ko abolish bolte hain."
+},
+
+{
+q:"Showing great attention to detail and correct behaviour.",
+opt:["Punctilious","Zealous","Punctual","Disciplined"],
+ans:"Punctilious",
+
+explainQ:"Matlab bahut detail aur proper behaviour par dhyan dene wala.",
+
+optMeaning:{
+Punctilious:"Very careful about details",
+Zealous:"Enthusiastic",
+Punctual:"Time par rehne wala",
+Disciplined:"Well-controlled"
+},
+
+ansExplain:"Correct answer 'Punctilious' hai kyunki detail-oriented behaviour ko punctilious bolte hain."
+},
+
+{
+q:"A fictional being from another world.",
+opt:["Alien","Stranger","Native","Foreigner"],
+ans:"Alien",
+
+explainQ:"Matlab kisi dusre planet ya world ka imaginary creature.",
+
+optMeaning:{
+Alien:"Other world being",
+Stranger:"Unknown person",
+Native:"Local person",
+Foreigner:"Another country person"
+},
+
+ansExplain:"Correct answer 'Alien' hai kyunki another world creature ko alien bolte hain."
+},
+
+{
+q:"In exactly the same words as the original.",
+opt:["Duplicate","Copy","Imitation","Verbatim"],
+ans:"Verbatim",
+
+explainQ:"Matlab bilkul same original words me.",
+
+optMeaning:{
+Duplicate:"Exact copy",
+Copy:"Nakal",
+Imitation:"Artificial copy",
+Verbatim:"Word-to-word same"
+},
+
+ansExplain:"Correct answer 'Verbatim' hai kyunki exact same wording ko verbatim bolte hain."
+},
+
+{
+q:"The examination or observation of one's own mental and emotional processes.",
+opt:["Assessment","Valuation","Inspection","Introspection"],
+ans:"Introspection",
+
+explainQ:"Matlab apne thoughts aur emotions ko observe karna.",
+
+optMeaning:{
+Assessment:"Evaluation",
+Valuation:"Value judgement",
+Inspection:"Checking",
+Introspection:"Self-examination"
+},
+
+ansExplain:"Correct answer 'Introspection' hai kyunki self mental observation ko introspection bolte hain."
+},
+
+{
+q:"A medical condition in which somebody partly or completely loses their memory.",
+opt:["Alopecia","Amnesia","Asphyxia","Anaemia"],
+ans:"Amnesia",
+
+explainQ:"Matlab memory loss ki medical condition.",
+
+optMeaning:{
+Alopecia:"Hair loss disease",
+Amnesia:"Memory loss",
+Asphyxia:"Breathing problem",
+Anaemia:"Low blood condition"
+},
+
+ansExplain:"Correct answer 'Amnesia' hai kyunki memory loss condition ko amnesia bolte hain."
+},
+
+{
+q:"Study of insects.",
+opt:["Entomology","Geology","Biology","Ecology"],
+ans:"Entomology",
+
+explainQ:"Matlab insects ka scientific study.",
+
+optMeaning:{
+Entomology:"Insect study",
+Geology:"Earth study",
+Biology:"Life study",
+Ecology:"Environment study"
+},
+
+ansExplain:"Correct answer 'Entomology' hai kyunki insects ke study ko entomology bolte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

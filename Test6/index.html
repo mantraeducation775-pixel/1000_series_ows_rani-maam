@@ -1,0 +1,676 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+{
+q:"Give off gas bubbles.",
+opt:["Buoyant","Effervescent","Flat","Effuse"],
+ans:"Effervescent",
+
+explainQ:"Matlab gas bubbles chhodna ya fizzy hona.",
+
+optMeaning:{
+Buoyant:"Pani me tairne wala",
+Effervescent:"Gas bubbles nikalne wala",
+Flat:"Bina gas ka",
+Effuse:"Bahana ya spread karna"
+},
+
+ansExplain:"Correct answer 'Effervescent' hai kyunki gas bubbles dene wali cheez effervescent hoti hai."
+},
+
+{
+q:"One who feeds on plants only.",
+opt:["Vermivorous","Carnivorous","Omnivorous","Herbivorous"],
+ans:"Herbivorous",
+
+explainQ:"Matlab jo sirf paudhe ya ghaas khata ho.",
+
+optMeaning:{
+Vermivorous:"Keede khane wala",
+Carnivorous:"Meat khane wala",
+Omnivorous:"Plants aur meat dono khane wala",
+Herbivorous:"Plants khane wala"
+},
+
+ansExplain:"Correct answer 'Herbivorous' hai kyunki plants-only khane wale ko herbivorous bolte hain."
+},
+
+{
+q:"One who helps the needy and the helpless.",
+opt:["Novice","Egotist","Samaritan","Highbrow"],
+ans:"Samaritan",
+
+explainQ:"Matlab jo zaruratmand aur helpless logon ki help kare.",
+
+optMeaning:{
+Novice:"Beginner",
+Egotist:"Self-centered person",
+Samaritan:"Helpful person",
+Highbrow:"Highly intellectual person"
+},
+
+ansExplain:"Correct answer 'Samaritan' hai kyunki needy logon ki help karne wale ko Samaritan bolte hain."
+},
+
+{
+q:"One who loves mankind.",
+opt:["Philistine","Philologist","Philanderer","Philanthropist"],
+ans:"Philanthropist",
+
+explainQ:"Matlab jo humanity aur logon se pyaar kare.",
+
+optMeaning:{
+Philistine:"Culture oppose karne wala",
+Philologist:"Language expert",
+Philanderer:"Flirt karne wala man",
+Philanthropist:"Humanity lover"
+},
+
+ansExplain:"Correct answer 'Philanthropist' hai kyunki mankind se pyaar karne wale ko philanthropist kehte hain."
+},
+
+{
+q:"A religious war.",
+opt:["Inscription","Colonialism","Colloquial","Crusade"],
+ans:"Crusade",
+
+explainQ:"Matlab dharm ke naam par ladi jane wali war.",
+
+optMeaning:{
+Inscription:"Likhai/engraving",
+Colonialism:"Colony rule system",
+Colloquial:"Informal language",
+Crusade:"Religious war"
+},
+
+ansExplain:"Correct answer 'Crusade' hai kyunki religious war ko crusade bolte hain."
+},
+
+{
+q:"A slight fault that can be forgiven.",
+opt:["Referral","Libertine","Venial","Libel"],
+ans:"Venial",
+
+explainQ:"Matlab chhoti galti jo maaf ki ja sake.",
+
+optMeaning:{
+Referral:"Reference bhejna",
+Libertine:"Immoral person",
+Venial:"Forgivable fault",
+Libel:"Written defamation"
+},
+
+ansExplain:"Correct answer 'Venial' hai kyunki minor forgivable fault ko venial bolte hain."
+},
+
+{
+q:"One who goes on foot.",
+opt:["Hypochondriac","Vigilant","Pedestrian","Cynic"],
+ans:"Pedestrian",
+
+explainQ:"Matlab paidal chalne wala vyakti.",
+
+optMeaning:{
+Hypochondriac:"Har waqt illness ka darr rakhne wala",
+Vigilant:"Alert person",
+Pedestrian:"Paidal chalne wala",
+Cynic:"Negative thinker"
+},
+
+ansExplain:"Correct answer 'Pedestrian' hai kyunki on foot chalne wale ko pedestrian bolte hain."
+},
+
+{
+q:"Lion like characteristics.",
+opt:["Leonine","Feline","Porcine","Lionize"],
+ans:"Leonine",
+
+explainQ:"Matlab sher jaise qualities ya appearance.",
+
+optMeaning:{
+Leonine:"Lion-like",
+Feline:"Cat family related",
+Porcine:"Pig-like",
+Lionize:"Bahut praise karna"
+},
+
+ansExplain:"Correct answer 'Leonine' hai kyunki lion-like characteristics ko leonine bolte hain."
+},
+
+{
+q:"A game that results neither in victory nor in defeat.",
+opt:["Void","Cynic","Draw","Fawn"],
+ans:"Draw",
+
+explainQ:"Matlab game jisme kisi ki jeet ya haar na ho.",
+
+optMeaning:{
+Void:"Invalid",
+Cynic:"Negative thinker",
+Draw:"Tie game",
+Fawn:"Young deer"
+},
+
+ansExplain:"Correct answer 'Draw' hai kyunki tie result ko draw bolte hain."
+},
+
+{
+q:"Travelling from place to place.",
+opt:["Recluse","Arcane","Reverent","Itinerant"],
+ans:"Itinerant",
+
+explainQ:"Matlab ek jagah se doosri jagah travel karte rehna.",
+
+optMeaning:{
+Recluse:"Akele rehne wala",
+Arcane:"Secret/mysterious",
+Reverent:"Respectful",
+Itinerant:"Travelling person"
+},
+
+ansExplain:"Correct answer 'Itinerant' hai kyunki continuously travel karne wale ko itinerant bolte hain."
+},
+
+{
+q:"One who does not express oneself freely.",
+opt:["Skeptic","Erudite","Introvert","Pessimist"],
+ans:"Introvert",
+
+explainQ:"Matlab jo khulkar apni feelings ya thoughts express na kare.",
+
+optMeaning:{
+Skeptic:"Doubt karne wala",
+Erudite:"Highly learned person",
+Introvert:"Reserved person",
+Pessimist:"Negative thinker"
+},
+
+ansExplain:"Correct answer 'Introvert' hai kyunki reserved nature wale ko introvert bolte hain."
+},
+
+{
+q:"A person who has given up their beliefs.",
+opt:["Misanthrope","Versatile","Apostate","Crusade"],
+ans:"Apostate",
+
+explainQ:"Matlab jo apne religious ya personal beliefs chhod de.",
+
+optMeaning:{
+Misanthrope:"Humanity hater",
+Versatile:"Multi-talented",
+Apostate:"Beliefs chhodne wala",
+Crusade:"Religious war"
+},
+
+ansExplain:"Correct answer 'Apostate' hai kyunki beliefs abandon karne wale ko apostate bolte hain."
+},
+
+{
+q:"One who adapts oneself readily to various situations.",
+opt:["Versatile","Orthodox","Fastidious","Ardent"],
+ans:"Versatile",
+
+explainQ:"Matlab jo alag-alag situations me easily adjust kar le.",
+
+optMeaning:{
+Versatile:"Adaptable/multi-talented",
+Orthodox:"Traditional",
+Fastidious:"Very choosy",
+Ardent:"Passionate"
+},
+
+ansExplain:"Correct answer 'Versatile' hai kyunki adaptable person ko versatile bolte hain."
+},
+
+{
+q:"A lover of good food.",
+opt:["Esoteric","Chauvinist","Gourmand","Ergophile"],
+ans:"Gourmand",
+
+explainQ:"Matlab jise tasty aur achha khana bahut pasand ho.",
+
+optMeaning:{
+Esoteric:"Secret knowledge related",
+Chauvinist:"Extreme biased person",
+Gourmand:"Food lover",
+Ergophile:"Work lover"
+},
+
+ansExplain:"Correct answer 'Gourmand' hai kyunki good food lover ko gourmand bolte hain."
+},
+
+{
+q:"Study of body functions.",
+opt:["Genealogy","Physiology","Psychology","Astrology"],
+ans:"Physiology",
+
+explainQ:"Matlab body ke functions aur working ka study.",
+
+optMeaning:{
+Genealogy:"Family history study",
+Physiology:"Body functions study",
+Psychology:"Mind study",
+Astrology:"Stars prediction study"
+},
+
+ansExplain:"Correct answer 'Physiology' hai kyunki body functions ke study ko physiology bolte hain."
+},
+
+{
+q:"Belonging to the same kind.",
+opt:["Sebaceous","Heterogeneous","Homogeneous","Casserole"],
+ans:"Homogeneous",
+
+explainQ:"Matlab same type ya same nature ka hona.",
+
+optMeaning:{
+Sebaceous:"Oil related",
+Heterogeneous:"Different types ka",
+Homogeneous:"Same type ka",
+Casserole:"Cooking dish"
+},
+
+ansExplain:"Correct answer 'Homogeneous' hai kyunki same kind wali cheez homogeneous hoti hai."
+},
+
+{
+q:"A leader who sways his followers by his oratory.",
+opt:["Fugitive","Narcissist","Impostor","Demagogue"],
+ans:"Demagogue",
+
+explainQ:"Matlab jo apni speech se logon ko influence kare.",
+
+optMeaning:{
+Fugitive:"Bhagoda",
+Narcissist:"Self-obsessed person",
+Impostor:"Fake person",
+Demagogue:"Speech se influence karne wala leader"
+},
+
+ansExplain:"Correct answer 'Demagogue' hai kyunki oratory se followers ko influence karne wale leader ko demagogue bolte hain."
+},
+
+{
+q:"A fall of water from a great height.",
+opt:["River","Stream","Typhoon","Cascade"],
+ans:"Cascade",
+
+explainQ:"Matlab unchai se girta hua paani ya waterfall.",
+
+optMeaning:{
+River:"Nadi",
+Stream:"Chhoti dhara",
+Typhoon:"Storm",
+Cascade:"Waterfall"
+},
+
+ansExplain:"Correct answer 'Cascade' hai kyunki great height se girne wale water ko cascade bolte hain."
+}
+ 
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

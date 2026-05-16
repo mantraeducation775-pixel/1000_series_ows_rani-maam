@@ -1,0 +1,674 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+{
+q:"One who does not express himself freely.",
+
+opt:["Outgoing","Introvert","Approachable","Immodest"],
+
+ans:"Introvert",
+
+explainQ:"Matlab jo apne thoughts aur feelings freely express nahi karta.",
+
+optMeaning:{
+Outgoing:"Friendly and social person",
+Introvert:"Reserved person who keeps thoughts to self",
+Approachable:"Easy to talk to",
+Immodest:"Not humble"
+},
+
+ansExplain:"Correct answer 'Introvert' hai kyunki jo freely express nahi karta aur reserved nature ka hota hai use introvert kehte hain."
+},
+
+{
+q:"Modesty or shyness resulting from a lack of self-confidence.",
+
+opt:["Determination","Assurance","Conviction","Diffidence"],
+
+ans:"Diffidence",
+
+explainQ:"Matlab self-confidence ki kami ki wajah se shyness ya hesitation.",
+
+optMeaning:{
+Determination:"Strong will power",
+Assurance:"Confidence",
+Conviction:"Firm belief",
+Diffidence:"Lack of confidence causing shyness"
+},
+
+ansExplain:"Correct answer 'Diffidence' hai kyunki self-confidence ki kami se aayi shyness ko diffidence kehte hain."
+},
+
+{
+q:"A person who is critical of the motives of others.",
+
+opt:["Cynic","Chauffeur","Curator","Interviewer"],
+
+ans:"Cynic",
+
+explainQ:"Matlab jo dusron ke intentions par doubt karta aur criticize karta hai.",
+
+optMeaning:{
+Cynic:"Person doubtful of others' motives",
+Chauffeur:"Driver",
+Curator:"Museum manager",
+Interviewer:"Question asker"
+},
+
+ansExplain:"Correct answer 'Cynic' hai kyunki jo dusron ke motives ko suspicious nazar se dekhe use cynic kehte hain."
+},
+
+{
+q:"A person who is a lover of women.",
+
+opt:["Monogamist","Misogynist","Philologist","Philogynist"],
+
+ans:"Philogynist",
+
+explainQ:"Matlab women ko admire ya love karne wala person.",
+
+optMeaning:{
+Monogamist:"One spouse believer",
+Misogynist:"Woman hater",
+Philologist:"Language lover",
+Philogynist:"Lover of women"
+},
+
+ansExplain:"Correct answer 'Philogynist' hai kyunki women lover ko philogynist kehte hain."
+},
+
+{
+q:"Today, a man who betrayed his own country in exchange for money was the topic of every news report.",
+
+opt:["Gangster","Traitor","Terrorist","Conman"],
+
+ans:"Traitor",
+
+explainQ:"Matlab jo paiso ke liye apne desh se gaddari kare.",
+
+optMeaning:{
+Gangster:"Criminal",
+Traitor:"Betrayer of country",
+Terrorist:"Violence spreader",
+Conman:"Fraudster"
+},
+
+ansExplain:"Correct answer 'Traitor' hai kyunki country ko betray karne wale ko traitor kehte hain."
+},
+
+{
+q:"Last night, I failed to sleep because of some familiar issues that couldn’t be avoided.",
+
+opt:["Incapable","Inevitable","Unthinkable","Unsolvable"],
+
+ans:"Inevitable",
+
+explainQ:"Matlab jo avoid nahi kiya ja sake.",
+
+optMeaning:{
+Incapable:"Not able",
+Inevitable:"Unavoidable",
+Unthinkable:"Impossible to imagine",
+Unsolvable:"Cannot be solved"
+},
+
+ansExplain:"Correct answer 'Inevitable' hai kyunki unavoidable cheez ko inevitable kehte hain."
+},
+
+{
+q:"Ratul’s capability of being able to speak two languages is apt for this post.",
+
+opt:["Bidialectical","Lingual","Bilingual","Bicultural"],
+
+ans:"Bilingual",
+
+explainQ:"Matlab do languages bolne ki ability.",
+
+optMeaning:{
+Bidialectical:"Knows two dialects",
+Lingual:"Related to language",
+Bilingual:"Speaks two languages",
+Bicultural:"Related to two cultures"
+},
+
+ansExplain:"Correct answer 'Bilingual' hai kyunki do languages bolne wale ko bilingual kehte hain."
+},
+
+{
+q:"My grandmother helps us in all the problems. She has a remedy for all the diseases.",
+
+opt:["Service","Panacea","Fanatic","Heretic"],
+
+ans:"Panacea",
+
+explainQ:"Matlab har problem ya disease ka universal remedy.",
+
+optMeaning:{
+Service:"Help",
+Panacea:"Cure for all diseases",
+Fanatic:"Extreme enthusiast",
+Heretic:"Against accepted belief"
+},
+
+ansExplain:"Correct answer 'Panacea' hai kyunki universal cure ko panacea kehte hain."
+},
+
+{
+q:"Someone who destroys religious images.",
+
+opt:["Iconoclast","Iconolatry","Ignorant","Polytheist"],
+
+ans:"Iconoclast",
+
+explainQ:"Matlab jo religious images ya idols destroy kare.",
+
+optMeaning:{
+Iconoclast:"Destroyer of religious images",
+Iconolatry:"Image worship",
+Ignorant:"Unaware person",
+Polytheist:"Believer in many gods"
+},
+
+ansExplain:"Correct answer 'Iconoclast' hai kyunki religious images destroy karne wale ko iconoclast kehte hain."
+},
+
+{
+q:"Something happening in four years.",
+
+opt:["Decennial","Quadrennial","Perennial","Quinquennial"],
+
+ans:"Quadrennial",
+
+explainQ:"Matlab jo har 4 saal me hota hai.",
+
+optMeaning:{
+Decennial:"Every 10 years",
+Quadrennial:"Every 4 years",
+Perennial:"Throughout the year",
+Quinquennial:"Every 5 years"
+},
+
+ansExplain:"Correct answer 'Quadrennial' hai kyunki 4 years me hone wali event ko quadrennial bolte hain."
+},
+
+{
+q:"Rising in arm against an authority.",
+
+opt:["Prompt","Validate","Traitor","Insurrection"],
+
+ans:"Insurrection",
+
+explainQ:"Matlab authority ke against violent rebellion.",
+
+optMeaning:{
+Prompt:"Quick action",
+Validate:"Confirm",
+Traitor:"Betrayer",
+Insurrection:"Rebellion against authority"
+},
+
+ansExplain:"Correct answer 'Insurrection' hai kyunki authority ke against armed rebellion ko insurrection kehte hain."
+},
+
+{
+q:"One strongly inclined to indulge in something repeatedly.",
+
+opt:["Criminal","Addict","Apiary","Gambler"],
+
+ans:"Addict",
+
+explainQ:"Matlab kisi cheez ki strong habit ya dependency.",
+
+optMeaning:{
+Criminal:"Law breaker",
+Addict:"Habitually dependent person",
+Apiary:"Bee house",
+Gambler:"Betting person"
+},
+
+ansExplain:"Correct answer 'Addict' hai kyunki repeatedly indulge karne wale ko addict kehte hain."
+},
+
+{
+q:"A person who presents a radio/television programme.",
+
+opt:["Samaritan","Anchor","Brothel","Yeoman"],
+
+ans:"Anchor",
+
+explainQ:"Matlab TV ya radio show present karne wala person.",
+
+optMeaning:{
+Samaritan:"Helpful person",
+Anchor:"Programme presenter",
+Brothel:"House of prostitution",
+Yeoman:"Servant/farmer"
+},
+
+ansExplain:"Correct answer 'Anchor' hai kyunki programme presenter ko anchor kehte hain."
+},
+
+{
+q:"Being afraid of light, avoiding it.",
+
+opt:["Pellucid","Luminous","Lucifugous","Lustre"],
+
+ans:"Lucifugous",
+
+explainQ:"Matlab jo light se darte hue usse avoid kare.",
+
+optMeaning:{
+Pellucid:"Transparent",
+Luminous:"Giving light",
+Lucifugous:"Avoiding light",
+Lustre:"Shine"
+},
+
+ansExplain:"Correct answer 'Lucifugous' hai kyunki light avoid karne wale ko lucifugous kehte hain."
+},
+
+{
+q:"A code prescribing strict adherence to correct etiquette and precedence.",
+
+opt:["Politeness","Diplomacy","Hierarchy","Protocol"],
+
+ans:"Protocol",
+
+explainQ:"Matlab official rules of conduct and etiquette.",
+
+optMeaning:{
+Politeness:"Good manners",
+Diplomacy:"Handling relations tactfully",
+Hierarchy:"Ranking system",
+Protocol:"Official code of conduct"
+},
+
+ansExplain:"Correct answer 'Protocol' hai kyunki strict etiquette rules ko protocol kehte hain."
+},
+
+{
+q:"Someone who leaves their country in order to live permanently in another country.",
+
+opt:["Itinerant","Emigrant","Meanderer","Ascetic"],
+
+ans:"Emigrant",
+
+explainQ:"Matlab jo permanently dusre country settle hone ke liye apna country chhod de.",
+
+optMeaning:{
+Itinerant:"Travelling person",
+Emigrant:"One who leaves own country permanently",
+Meanderer:"Wanderer",
+Ascetic:"Self-disciplined spiritual person"
+},
+
+ansExplain:"Correct answer 'Emigrant' hai kyunki permanently dusre country shift hone wale ko emigrant kehte hain."
+}
+ 
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

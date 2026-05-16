@@ -1,0 +1,655 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"Rub a part of the body to restore warmth or sensation.",
+
+opt:["Fuzz","Chafe","Scum","Oblique"],
+
+ans:"Chafe",
+
+explainQ:"Matlab body part ko rub karna taaki warmth ya feeling wapas aaye.",
+
+optMeaning:{
+Fuzz:"Soft hair/fur",
+Chafe:"Rub repeatedly",
+Scum:"Dirty layer on liquid",
+Oblique:"Slanting/indirect"
+},
+
+ansExplain:"Correct answer 'Chafe' hai kyunki body rub karne ko chafe kehte hain."
+},
+
+{
+q:"The punishment of being kept in school after hours.",
+
+opt:["Pretension","Isolate","Detention","Blender"],
+
+ans:"Detention",
+
+explainQ:"Matlab punishment ke roop me school me extra time rukna.",
+
+optMeaning:{
+Pretension:"False claim",
+Isolate:"Separate",
+Detention:"Staying after school as punishment",
+Blender:"Mixing machine"
+},
+
+ansExplain:"Correct answer 'Detention' hai kyunki after-school punishment ko detention kehte hain."
+},
+
+{
+q:"The outer layer of the cerebrum composed of folded grey matter.",
+
+opt:["victor","cortex","scrub","capered"],
+
+ans:"cortex",
+
+explainQ:"Matlab brain ka outer layer jo consciousness me role play karta hai.",
+
+optMeaning:{
+victor:"Winner",
+cortex:"Outer brain layer",
+scrub:"Clean roughly",
+capered:"Jumped playfully"
+},
+
+ansExplain:"Correct answer 'cortex' hai kyunki cerebrum ka outer layer cortex hota hai."
+},
+
+{
+q:"Hot spring in which water intermittently boils and shoots steam and water into air.",
+
+opt:["geyser","smite","brew","pitted"],
+
+ans:"geyser",
+
+explainQ:"Matlab boiling hot spring jo paani upar throw kare.",
+
+optMeaning:{
+geyser:"Erupting hot spring",
+smite:"Strike hard",
+brew:"Prepare liquid",
+pitted:"Marked with pits"
+},
+
+ansExplain:"Correct answer 'geyser' hai kyunki erupting hot spring ko geyser kehte hain."
+},
+
+{
+q:"Make something seem less important or significant.",
+
+opt:["superintend","optimality","Trivialize","dumb down"],
+
+ans:"Trivialize",
+
+explainQ:"Matlab kisi cheez ki importance kam dikhana.",
+
+optMeaning:{
+superintend:"Oversee/manage",
+optimality:"Best condition",
+Trivialize:"Make less important",
+"dumb down":"Simplify excessively"
+},
+
+ansExplain:"Correct answer 'Trivialize' hai kyunki importance kam dikhane ko trivialize kehte hain."
+},
+
+{
+q:"A gesture expressing respect, such as a bow.",
+
+opt:["Consensual","Obeisance","Perk","Germinate"],
+
+ans:"Obeisance",
+
+explainQ:"Matlab respect dikhane wala gesture.",
+
+optMeaning:{
+Consensual:"With agreement",
+Obeisance:"Respectful gesture/bow",
+Perk:"Benefit or advantage",
+Germinate:"Begin to grow"
+},
+
+ansExplain:"Correct answer 'Obeisance' hai kyunki respectful gesture ko obeisance kehte hain."
+},
+
+{
+q:"An event or group of events occurring as part of a sequence.",
+
+opt:["stanza","episode","series","lesson"],
+
+ans:"episode",
+
+explainQ:"Matlab kisi sequence ka ek part ya event.",
+
+optMeaning:{
+stanza:"Poem paragraph",
+episode:"Part/event in sequence",
+series:"Collection in order",
+lesson:"Teaching session"
+},
+
+ansExplain:"Correct answer 'episode' hai kyunki sequence ka event episode hota hai."
+},
+
+{
+q:"Represent something as being less important than it really is.",
+
+opt:["discriminant","stride","underplay","imperious"],
+
+ans:"underplay",
+
+explainQ:"Matlab kisi cheez ko actual se kam important dikhana.",
+
+optMeaning:{
+discriminant:"Math term/distinguishing factor",
+stride:"Long step",
+underplay:"Downplay importance",
+imperious:"Arrogantly commanding"
+},
+
+ansExplain:"Correct answer 'underplay' hai kyunki importance kam dikhane ko underplay kehte hain."
+},
+
+{
+q:"Match or surpass a person by imitation.",
+
+opt:["parallel","emulate","ditto","impression"],
+
+ans:"emulate",
+
+explainQ:"Matlab kisi ko copy karke us jaisa ya better banna.",
+
+optMeaning:{
+parallel:"Be similar",
+emulate:"Imitate to match/surpass",
+ditto:"Same as above",
+impression:"Idea or effect"
+},
+
+ansExplain:"Correct answer 'emulate' hai kyunki imitate karke surpass karne ko emulate kehte hain."
+},
+
+{
+q:"Lack of skill, ability, or competence.",
+
+opt:["ineptitude","dexterity","proficiency","prowess"],
+
+ans:"ineptitude",
+
+explainQ:"Matlab skill ya ability ki kami.",
+
+optMeaning:{
+ineptitude:"Lack of skill",
+dexterity:"Skillfulness",
+proficiency:"Competence",
+prowess:"Great ability"
+},
+
+ansExplain:"Correct answer 'ineptitude' hai kyunki skill ki kami ko ineptitude kehte hain."
+},
+
+{
+q:"To harass someone persistently to do something.",
+
+opt:["Iconoclast","Dote","Neurotic","Importune"],
+
+ans:"Importune",
+
+explainQ:"Matlab repeatedly request ya pressure karna.",
+
+optMeaning:{
+Iconoclast:"One who attacks beliefs/images",
+Dote:"Show excessive fondness",
+Neurotic:"Mentally anxious person",
+Importune:"Harass with repeated requests"
+},
+
+ansExplain:"Correct answer 'Importune' hai kyunki persistent request/harassment ko importune kehte hain."
+},
+
+{
+q:"A short statement expressing a general truth.",
+
+opt:["Maxim","Infer","Drum","Pander"],
+
+ans:"Maxim",
+
+explainQ:"Matlab short general truth ya principle statement.",
+
+optMeaning:{
+Maxim:"General truth/saying",
+Infer:"Draw conclusion",
+Drum:"Musical instrument",
+Pander:"Cater to bad desires"
+},
+
+ansExplain:"Correct answer 'Maxim' hai kyunki general truth statement ko maxim kehte hain."
+},
+
+{
+q:"Having or displaying an overly critical point of view.",
+
+opt:["Judgemental","To hallucinate","To contravene","Expanse"],
+
+ans:"Judgemental",
+
+explainQ:"Matlab dusron ko overly criticize karna.",
+
+optMeaning:{
+Judgemental:"Overly critical",
+"To hallucinate":"See unreal things",
+"To contravene":"Violate rule",
+Expanse:"Wide area"
+},
+
+ansExplain:"Correct answer 'Judgemental' hai kyunki over-critical nature ko judgemental kehte hain."
+},
+
+{
+q:"Obtain something by force, threats, or unfair means.",
+
+opt:["To regret","To extort","To resent","To encompass"],
+
+ans:"To extort",
+
+explainQ:"Matlab force ya threat se cheez lena.",
+
+optMeaning:{
+"To regret":"Feel sorry",
+"To extort":"Obtain by force/threat",
+"To resent":"Feel bitterness",
+"To encompass":"Include/surround"
+},
+
+ansExplain:"Correct answer 'To extort' hai kyunki threat se paisa ya cheez lena extort hota hai."
+},
+
+{
+q:"To shut a door, window, or lid forcefully and loudly.",
+
+opt:["to clam","to strike","to shutter","to slam"],
+
+ans:"to slam",
+
+explainQ:"Matlab zor se band karna.",
+
+optMeaning:{
+"to clam":"Become silent",
+"to strike":"Hit",
+"to shutter":"Close with shutters",
+"to slam":"Shut forcefully"
+},
+
+ansExplain:"Correct answer 'to slam' hai kyunki door ko zor se band karne ko slam kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

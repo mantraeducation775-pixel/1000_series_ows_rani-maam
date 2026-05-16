@@ -1,0 +1,674 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"Crime of killing a king.",
+
+opt:["Genocide","Regicide","Pesticide","Homicide"],
+
+ans:"Regicide",
+
+explainQ:"Matlab king ki killing ka crime.",
+
+optMeaning:{
+Genocide:"Mass killing of a race/group",
+Regicide:"Killing of a king",
+Pesticide:"Chemical to kill pests",
+Homicide:"Killing of a human"
+},
+
+ansExplain:"Correct answer 'Regicide' hai kyunki king ko kill karne ke crime ko regicide kehte hain."
+},
+
+{
+q:"A person who renounces a religious or political belief or principle.",
+
+opt:["Ascetic","Atheist","Agnostic","Apostate"],
+
+ans:"Apostate",
+
+explainQ:"Matlab jo apne religion ya belief ko officially chhod de.",
+
+optMeaning:{
+Ascetic:"Self-disciplined person",
+Atheist:"One who doesn't believe in God",
+Agnostic:"Unsure about God's existence",
+Apostate:"One who abandons beliefs"
+},
+
+ansExplain:"Correct answer 'Apostate' hai kyunki jo apne beliefs renounce kare use apostate kehte hain."
+},
+
+{
+q:"Great tiredness.",
+
+opt:["Potent","Rejuvenation","Vigour","Fatigue"],
+
+ans:"Fatigue",
+
+explainQ:"Matlab extreme tiredness ya exhaustion.",
+
+optMeaning:{
+Potent:"Powerful",
+Rejuvenation:"Renewed energy",
+Vigour:"Strength and energy",
+Fatigue:"Extreme tiredness"
+},
+
+ansExplain:"Correct answer 'Fatigue' hai kyunki excessive tiredness ko fatigue kehte hain."
+},
+
+{
+q:"The science of teaching.",
+
+opt:["Pedagogy","Astrology","Technology","Zoology"],
+
+ans:"Pedagogy",
+
+explainQ:"Matlab teaching methods ka science.",
+
+optMeaning:{
+Pedagogy:"Science/art of teaching",
+Astrology:"Study of stars and horoscopes",
+Technology:"Use of science in tools",
+Zoology:"Study of animals"
+},
+
+ansExplain:"Correct answer 'Pedagogy' hai kyunki teaching science ko pedagogy kehte hain."
+},
+
+{
+q:"A person who investigates, reports on, and helps settle complaints.",
+
+opt:["Ombudsman","Bildungsroman","Spokesman","Superhuman"],
+
+ans:"Ombudsman",
+
+explainQ:"Matlab complaints investigate aur resolve karne wala official.",
+
+optMeaning:{
+Ombudsman:"Complaint investigator/resolver",
+Bildungsroman:"Novel of personal growth",
+Spokesman:"Representative speaker",
+Superhuman:"Extraordinary human"
+},
+
+ansExplain:"Correct answer 'Ombudsman' hai kyunki complaints handle karne wale official ko ombudsman kehte hain."
+},
+
+{
+q:"A speech in a play that the character speaks to himself or herself or to the audience.",
+
+opt:["Dogmatic","Soliloquy","Scream","Eloquence"],
+
+ans:"Soliloquy",
+
+explainQ:"Matlab play me character ka khud se baat karna.",
+
+optMeaning:{
+Dogmatic:"Opinionated",
+Soliloquy:"Speech to oneself/audience",
+Scream:"Loud cry",
+Eloquence:"Fluent speaking"
+},
+
+ansExplain:"Correct answer 'Soliloquy' hai kyunki play me self-speech ko soliloquy kehte hain."
+},
+
+{
+q:"The arrangement of events or dates in the order of occurrence.",
+
+opt:["Allegory","Chronology","Plutocracy","Diary"],
+
+ans:"Chronology",
+
+explainQ:"Matlab events ko time order me arrange karna.",
+
+optMeaning:{
+Allegory:"Symbolic story",
+Chronology:"Time order arrangement",
+Plutocracy:"Rule by rich",
+Diary:"Daily record"
+},
+
+ansExplain:"Correct answer 'Chronology' hai kyunki date/event order ko chronology kehte hain."
+},
+
+{
+q:"To rummage about in a place or container in search of something.",
+
+opt:["to rake","to excavate","to ferret","to poke"],
+
+ans:"to ferret",
+
+explainQ:"Matlab idhar-udhar search karna ya khojna.",
+
+optMeaning:{
+"to rake":"Gather with rake",
+"to excavate":"Dig out",
+"to ferret":"Search persistently",
+"to poke":"Prod lightly"
+},
+
+ansExplain:"Correct answer 'to ferret' hai kyunki search karne ko ferret kehte hain."
+},
+
+{
+q:"To sell stocks or commodities in advance of acquiring them to profit from a fall in price.",
+
+opt:["bilking","duping","conning","Shorting"],
+
+ans:"Shorting",
+
+explainQ:"Matlab price girne par profit kamane ke liye pehle sell kar dena.",
+
+optMeaning:{
+bilking:"Cheating",
+duping:"Deceiving",
+conning:"Frauding",
+Shorting:"Selling before owning"
+},
+
+ansExplain:"Correct answer 'Shorting' hai kyunki stock market me pehle sell karna aur baad me buy karna shorting hota hai."
+},
+
+{
+q:"Very rude or coarse; vulgar.",
+
+opt:["gross","adipose","porcine","Corpulent"],
+
+ans:"gross",
+
+explainQ:"Matlab rude, unpleasant ya vulgar behavior.",
+
+optMeaning:{
+gross:"Vulgar/coarse",
+adipose:"Fatty tissue related",
+porcine:"Pig-like",
+Corpulent:"Fat-bodied"
+},
+
+ansExplain:"Correct answer 'gross' hai kyunki rude ya vulgar cheez ko gross bolte hain."
+},
+
+{
+q:"To stop doing something; cease or abstain.",
+
+opt:["to endure","to desist","to persevere","to dismay"],
+
+ans:"to desist",
+
+explainQ:"Matlab kisi kaam ko rok dena.",
+
+optMeaning:{
+"to endure":"Bear patiently",
+"to desist":"Stop doing",
+"to persevere":"Continue despite difficulty",
+"to dismay":"Cause distress"
+},
+
+ansExplain:"Correct answer 'to desist' hai kyunki stop karne ko desist kehte hain."
+},
+
+{
+q:"Causing a burning sensation like hot liquid on the skin.",
+
+opt:["piping","igneous","sizzling","Scalding"],
+
+ans:"Scalding",
+
+explainQ:"Matlab hot liquid jaisa burning effect.",
+
+optMeaning:{
+piping:"Very hot",
+igneous:"Volcanic rock related",
+sizzling:"Hissing hot sound",
+Scalding:"Burning hot liquid effect"
+},
+
+ansExplain:"Correct answer 'Scalding' hai kyunki hot liquid burn ko scalding kehte hain."
+},
+
+{
+q:"An organization set up to provide help and raise money for those in need.",
+
+opt:["conglomerate","donation","charity","dole"],
+
+ans:"charity",
+
+explainQ:"Matlab needy logon ki help karne wali organization.",
+
+optMeaning:{
+conglomerate:"Large corporation",
+donation:"Gift money/item",
+charity:"Help organization",
+dole:"State benefit"
+},
+
+ansExplain:"Correct answer 'charity' hai kyunki help organization ko charity kehte hain."
+},
+
+{
+q:"To lift or haul something heavy with great effort.",
+
+opt:["heave","shrimp","wimp","runt"],
+
+ans:"heave",
+
+explainQ:"Matlab bahut effort se heavy object uthana.",
+
+optMeaning:{
+heave:"Lift with effort",
+shrimp:"Small sea creature",
+wimp:"Weak person",
+runt:"Small weak animal"
+},
+
+ansExplain:"Correct answer 'heave' hai kyunki heavy cheez ko effort se uthana heave hota hai."
+},
+
+{
+q:"A conclusion or agreement reached decisively and with authority.",
+
+opt:["precise","definitive","reliable","specific"],
+
+ans:"definitive",
+
+explainQ:"Matlab final aur authoritative decision.",
+
+optMeaning:{
+precise:"Exact",
+definitive:"Final and conclusive",
+reliable:"Trustworthy",
+specific:"Particular"
+},
+
+ansExplain:"Correct answer 'definitive' hai kyunki final authoritative decision ko definitive kehte hain."
+},
+
+{
+q:"A political leader who seeks support by appealing to popular desires and prejudices rather than rational argument.",
+
+opt:["rebel","radical","demagogue","anarchistic"],
+
+ans:"demagogue",
+
+explainQ:"Matlab jo public emotions aur prejudices use karke support gain kare.",
+
+optMeaning:{
+rebel:"Revolutionary",
+radical:"Extreme reform supporter",
+demagogue:"Emotion-based manipulative leader",
+anarchistic:"Against authority"
+},
+
+ansExplain:"Correct answer 'demagogue' hai kyunki irrational public appeal karne wale leader ko demagogue kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

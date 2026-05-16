@@ -1,0 +1,676 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"One who copies from other writers.",
+opt:["Copy-writer","Copyright","Plagiarist","Epicure"],
+ans:"Plagiarist",
+
+explainQ:"Matlab jo dusre writers ka content copy karta hai.",
+
+optMeaning:{
+"Copy-writer":"Advertisement writer",
+"Copyright":"Legal ownership right",
+"Plagiarist":"Content copy karne wala",
+"Epicure":"Food lover"
+},
+
+ansExplain:"Correct answer 'Plagiarist' hai kyunki dusron ka work copy karne wale ko plagiarist bolte hain."
+},
+
+{
+q:"Walk in a slow relaxed way.",
+opt:["trot","canter","plod","saunter"],
+ans:"saunter",
+
+explainQ:"Matlab aaram se slow pace me chalna.",
+
+optMeaning:{
+trot:"Fast short steps",
+canter:"Horse ki medium speed",
+plod:"Heavy slow walk",
+saunter:"Relaxed slow walk"
+},
+
+ansExplain:"Correct answer 'saunter' hai kyunki relaxed style me chalna saunter hota hai."
+},
+
+{
+q:"A widely accepted rule of conduct or general truth briefly expressed.",
+opt:["maxim","tenet","syllogism","doctrine"],
+ans:"maxim",
+
+explainQ:"Matlab chhota sa general truth ya rule.",
+
+optMeaning:{
+maxim:"Short general truth",
+tenet:"Belief principle",
+syllogism:"Logical argument",
+doctrine:"Official belief"
+},
+
+ansExplain:"Correct answer 'maxim' hai kyunki short accepted truth ko maxim bolte hain."
+},
+
+{
+q:"Code of diplomatic etiquette and precedence.",
+opt:["protocol","hierarchy","formality","statesmanship"],
+ans:"protocol",
+
+explainQ:"Matlab diplomatic rules aur formal behaviour system.",
+
+optMeaning:{
+protocol:"Official etiquette rules",
+hierarchy:"Ranking system",
+formality:"Formal behaviour",
+statesmanship:"Political leadership"
+},
+
+ansExplain:"Correct answer 'protocol' hai kyunki diplomatic etiquette code ko protocol bolte hain."
+},
+
+{
+q:"A group of three powerful people.",
+opt:["trio","tritium","trivet","triumvirate"],
+ans:"triumvirate",
+
+explainQ:"Matlab teen powerful logon ka ruling group.",
+
+optMeaning:{
+trio:"Group of three",
+tritium:"Radioactive element",
+trivet:"Cooking stand",
+triumvirate:"Three rulers group"
+},
+
+ansExplain:"Correct answer 'triumvirate' hai kyunki three powerful leaders ke group ko triumvirate bolte hain."
+},
+
+{
+q:"The political leader has an evil reputation. He is not trusted.",
+opt:["is magnanimous","is dubious","is notorious","is malicious"],
+ans:"is notorious",
+
+explainQ:"Matlab leader ki bad reputation hai aur log uspe trust nahi karte.",
+
+optMeaning:{
+"is magnanimous":"Generous",
+"is dubious":"Doubtful",
+"is notorious":"Badly famous",
+"is malicious":"Harmful"
+},
+
+ansExplain:"Correct answer 'is notorious' hai kyunki evil reputation wale person ko notorious bolte hain."
+},
+
+{
+q:"A person who readily believes others.",
+opt:["sensitive","sensible","credible","credulous"],
+ans:"credulous",
+
+explainQ:"Matlab jo jaldi dusron ki baat maan leta hai.",
+
+optMeaning:{
+sensitive:"Emotionally delicate",
+sensible:"Wise",
+credible:"Believable",
+credulous:"Easily believing"
+},
+
+ansExplain:"Correct answer 'credulous' hai kyunki easily believe karne wale ko credulous bolte hain."
+},
+
+{
+q:"Treatment by means of exercise and massage.",
+opt:["chemotherapy","hydrotherapy","physiotherapy","psychotherapy"],
+ans:"physiotherapy",
+
+explainQ:"Matlab exercise aur massage ke through treatment.",
+
+optMeaning:{
+chemotherapy:"Cancer drug treatment",
+hydrotherapy:"Water treatment",
+physiotherapy:"Exercise treatment",
+psychotherapy:"Mental therapy"
+},
+
+ansExplain:"Correct answer 'physiotherapy' hai kyunki exercise-based treatment physiotherapy hota hai."
+},
+
+{
+q:"Ability to go on in spite of difficulties.",
+opt:["delirious","desirous","perseverance","pervasive"],
+ans:"perseverance",
+
+explainQ:"Matlab mushkilon ke baad bhi lage rehna.",
+
+optMeaning:{
+delirious:"Mentally confused",
+desirous:"Wanting something",
+perseverance:"Continuous effort",
+pervasive:"Spread everywhere"
+},
+
+ansExplain:"Correct answer 'perseverance' hai kyunki difficulties ke despite continue karna perseverance hota hai."
+},
+
+{
+q:"A number of ships, vehicles etc. travelling together under escort.",
+opt:["retinue","fleet","posse","convoy"],
+ans:"convoy",
+
+explainQ:"Matlab security ke saath ek saath travel karne wale vehicles ya ships ka group.",
+
+optMeaning:{
+retinue:"Group of followers",
+fleet:"Group of ships",
+posse:"Police group",
+convoy:"Escorted vehicle group"
+},
+
+ansExplain:"Correct answer 'convoy' hai kyunki escort ke saath travel group ko convoy bolte hain."
+},
+
+{
+q:"Commencement of adjacent word with same letter.",
+opt:["pun","alliteration","transferred epithet","oxymoron"],
+ans:"alliteration",
+
+explainQ:"Matlab paas-paas ke words same sound ya letter se start hona.",
+
+optMeaning:{
+pun:"Word joke",
+alliteration:"Same starting sound",
+"transferred epithet":"Shifted adjective",
+oxymoron:"Contradictory phrase"
+},
+
+ansExplain:"Correct answer 'alliteration' hai kyunki same letter repetition ko alliteration bolte hain."
+},
+
+{
+q:"One who journeys from place to place.",
+opt:["quack","cannibal","itinerant","courier"],
+ans:"itinerant",
+
+explainQ:"Matlab jo ek jagah se dusri jagah travel karta rehta hai.",
+
+optMeaning:{
+quack:"Fake doctor",
+cannibal:"Human flesh eater",
+itinerant:"Travelling person",
+courier:"Parcel/message carrier"
+},
+
+ansExplain:"Correct answer 'itinerant' hai kyunki continuously travelling person ko itinerant bolte hain."
+},
+
+{
+q:"A written declaration made on oath in the presence of a magistrate.",
+opt:["document","affidavit","dossier","voucher"],
+ans:"affidavit",
+
+explainQ:"Matlab oath ke saath diya gaya written statement.",
+
+optMeaning:{
+document:"General paper",
+affidavit:"Sworn statement",
+dossier:"Collection of records",
+voucher:"Proof slip"
+},
+
+ansExplain:"Correct answer 'affidavit' hai kyunki oath-based written declaration affidavit hota hai."
+},
+
+{
+q:"A study of word and the way words develop.",
+opt:["Etymology","phonology","phraseology","phonography"],
+ans:"Etymology",
+
+explainQ:"Matlab words ki origin aur development ka study.",
+
+optMeaning:{
+Etymology:"Word origin study",
+phonology:"Sound study",
+phraseology:"Phrase study",
+phonography:"Sound recording"
+},
+
+ansExplain:"Correct answer 'Etymology' hai kyunki words ke development study ko etymology bolte hain."
+},
+
+{
+q:"Man with womanly habits and manners.",
+opt:["bovine","suave","effeminate","gay"],
+ans:"effeminate",
+
+explainQ:"Matlab aadmi jiske manners feminine ho.",
+
+optMeaning:{
+bovine:"Cow-like",
+suave:"Polished/charming",
+effeminate:"Woman-like mannered",
+gay:"Cheerful/homosexual"
+},
+
+ansExplain:"Correct answer 'effeminate' hai kyunki feminine behaviour wale man ko effeminate bolte hain."
+},
+
+{
+q:"A woman with dark brown hair.",
+opt:["blonde","philogynist","brunette","dotard"],
+ans:"brunette",
+
+explainQ:"Matlab dark brown hair wali woman.",
+
+optMeaning:{
+blonde:"Light-haired woman",
+philogynist:"Woman admirer",
+brunette:"Brown-haired woman",
+dotard:"Old foolish person"
+},
+
+ansExplain:"Correct answer 'brunette' hai kyunki brown-haired woman ko brunette bolte hain."
+},
+
+{
+q:"The study or collection of coins.",
+opt:["nymphomania","numismatics","numerology","numeric"],
+ans:"numismatics",
+
+explainQ:"Matlab coins aur medals ka collection/study.",
+
+optMeaning:{
+nymphomania:"Excessive desire disorder",
+numismatics:"Coin study",
+numerology:"Number belief study",
+numeric:"Related to numbers"
+},
+
+ansExplain:"Correct answer 'numismatics' hai kyunki coin collection study ko numismatics bolte hain."
+},
+
+{
+q:"To play the part of, and function as some other person.",
+opt:["impersonate","act","imitate","pretend"],
+ans:"impersonate",
+
+explainQ:"Matlab kisi aur person ki acting ya role karna.",
+
+optMeaning:{
+impersonate:"Act as another person",
+act:"Perform",
+imitate:"Copy",
+pretend:"Fake behaviour"
+},
+
+ansExplain:"Correct answer 'impersonate' hai kyunki kisi aur ka role perform karna impersonate hota hai."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

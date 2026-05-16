@@ -1,0 +1,659 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (ONE WORD SUBSTITUTION)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+ {
+q:"The burial of a corpse.",
+opt:["Internment","Interment","Interrogate","Interpose"],
+ans:"Interment",
+
+explainQ:"Matlab dead body ko bury karne ki process.",
+
+optMeaning:{
+Internment:"Band karke rakhna",
+Interment:"Burial process",
+Interrogate:"Question karna",
+Interpose:"Beech me interfere karna"
+},
+
+ansExplain:"Correct answer 'Interment' hai kyunki dead body ko bury karne ko interment kehte hain."
+},
+
+{
+q:"One who is too careless to plan for the future.",
+opt:["imprudent","impractical","impotent","improvident"],
+ans:"improvident",
+
+explainQ:"Matlab future ke liye planning na karne wala careless person.",
+
+optMeaning:{
+imprudent:"Unwise",
+impractical:"Not practical",
+impotent:"Weak/powerless",
+improvident:"Future planning na karne wala"
+},
+
+ansExplain:"Correct answer 'improvident' hai kyunki jo future ke liye plan nahi karta use improvident kehte hain."
+},
+
+{
+q:"To die without making a will.",
+opt:["Inure","Inane","Intestate","Indigent"],
+ans:"Intestate",
+
+explainQ:"Matlab bina will banaye mar jana.",
+
+optMeaning:{
+Inure:"Habit bana dena",
+Inane:"Senseless",
+Intestate:"Without will",
+Indigent:"Poor"
+},
+
+ansExplain:"Correct answer 'Intestate' hai kyunki bina will mare hue person ko intestate bolte hain."
+},
+
+{
+q:"Make pale by excluding light.",
+opt:["Foliate","Percolate","Procreate","Etiolate"],
+ans:"Etiolate",
+
+explainQ:"Matlab light ki kami se pale ya weak banana.",
+
+optMeaning:{
+Foliate:"Leafy banana",
+Percolate:"Filter hona",
+Procreate:"Reproduce karna",
+Etiolate:"Light ki kami se pale banana"
+},
+
+ansExplain:"Correct answer 'Etiolate' hai kyunki light ki absence se pale hone ko etiolate kehte hain."
+},
+
+{
+q:"These glass windows are so old and one can’t even see through them.",
+opt:["Black","Opaque","Dirty","Transparent"],
+ans:"Opaque",
+
+explainQ:"Matlab jiske through clearly dekha na ja sake.",
+
+optMeaning:{
+Black:"Kala",
+Opaque:"Not see-through",
+Dirty:"Ganda",
+Transparent:"Clearly visible"
+},
+
+ansExplain:"Correct answer 'Opaque' hai kyunki opaque cheezon ke through dekha nahi ja sakta."
+},
+
+{
+q:"A professional rider in horse races.",
+opt:["Batsman","Jockey","Stuntman","Southpaw"],
+ans:"Jockey",
+
+explainQ:"Matlab horse race me professionally horse ride karne wala.",
+
+optMeaning:{
+Batsman:"Cricket player",
+Jockey:"Horse race rider",
+Stuntman:"Dangerous scenes performer",
+Southpaw:"Left-handed boxer"
+},
+
+ansExplain:"Correct answer 'Jockey' hai kyunki horse race rider ko jockey bolte hain."
+},
+
+{
+q:"A woman having more than one husband at the same time.",
+opt:["Monogamy","Polymathy","Polyandry","Endogamy"],
+ans:"Polyandry",
+
+explainQ:"Matlab ek woman ke multiple husbands hona.",
+
+optMeaning:{
+Monogamy:"One spouse system",
+Polymathy:"Knowledge in many subjects",
+Polyandry:"Many husbands",
+Endogamy:"Same group marriage"
+},
+
+ansExplain:"Correct answer 'Polyandry' hai kyunki multiple husbands wali practice ko polyandry kehte hain."
+},
+
+{
+q:"Attempting to impress by affecting greater importance or merit than is actually possessed.",
+opt:["Airy","Pretentious","Glorious","Imperious"],
+ans:"Pretentious",
+
+explainQ:"Matlab asli se zyada important dikhne ki koshish karna.",
+
+optMeaning:{
+Airy:"Light/simple",
+Pretentious:"Show-off nature",
+Glorious:"Magnificent",
+Imperious:"Bossy"
+},
+
+ansExplain:"Correct answer 'Pretentious' hai kyunki fake importance show karne wale ko pretentious kehte hain."
+},
+
+{
+q:"A story intended to teach moral lessons.",
+opt:["Parable","Parole","Parasite","Parboil"],
+ans:"Parable",
+
+explainQ:"Matlab moral lesson dene wali story.",
+
+optMeaning:{
+Parable:"Moral story",
+Parole:"Conditional release",
+Parasite:"Dependent organism",
+Parboil:"Half boil karna"
+},
+
+ansExplain:"Correct answer 'Parable' hai kyunki moral teaching wali story ko parable bolte hain."
+},
+
+{
+q:"Feeling of being in a place before having already experienced the present situation.",
+opt:["Spirituality","Delusion","Deja-vu","Illusion"],
+ans:"Deja-vu",
+
+explainQ:"Matlab lagna ki ye situation pehle bhi experience ho chuki hai.",
+
+optMeaning:{
+Spirituality:"Religious feeling",
+Delusion:"False belief",
+"Deja-vu":"Previously experienced feeling",
+Illusion:"False appearance"
+},
+
+ansExplain:"Correct answer 'Deja-vu' hai kyunki pehle experience hone wali feeling ko deja-vu bolte hain."
+},
+
+{
+q:"An unpleasant mixture of loud sounds.",
+opt:["Irony","Cacophony","Harmony","Hegemony"],
+ans:"Cacophony",
+
+explainQ:"Matlab bahut unpleasant loud mixed sounds.",
+
+optMeaning:{
+Irony:"Opposite meaning expression",
+Cacophony:"Harsh sound mixture",
+Harmony:"Pleasant combination",
+Hegemony:"Dominance"
+},
+
+ansExplain:"Correct answer 'Cacophony' hai kyunki unpleasant loud sounds ko cacophony kehte hain."
+},
+
+{
+q:"An open space usually rectangular and enclosed in a building.",
+opt:["Quinton","Quadrangle","Quintessential","Quadruped"],
+ans:"Quadrangle",
+
+explainQ:"Matlab building ke andar rectangular open area.",
+
+optMeaning:{
+Quinton:"Music term",
+Quadrangle:"Four-sided open area",
+Quintessential:"Perfect example",
+Quadruped:"Four-legged animal"
+},
+
+ansExplain:"Correct answer 'Quadrangle' hai kyunki rectangular enclosed space ko quadrangle bolte hain."
+},
+
+{
+q:"The act or process of going from the simple or basic to the complex or advanced.",
+opt:["Wither","Evolution","Ennoblement","Flourishing"],
+ans:"Evolution",
+
+explainQ:"Matlab simple se advanced form me development hona.",
+
+optMeaning:{
+Wither:"Sukh jana",
+Evolution:"Gradual development",
+Ennoblement:"Honor dena",
+Flourishing:"Prospering"
+},
+
+ansExplain:"Correct answer 'Evolution' hai kyunki gradual development process ko evolution kehte hain."
+},
+
+{
+q:"One who believes in the existence of God.",
+opt:["Atheist","Fatalist","Protagonist","Theist"],
+ans:"Theist",
+
+explainQ:"Matlab God ke existence par belief rakhne wala.",
+
+optMeaning:{
+Atheist:"God ko na manne wala",
+Fatalist:"Destiny believer",
+Protagonist:"Main character",
+Theist:"God believer"
+},
+
+ansExplain:"Correct answer 'Theist' hai kyunki God me belief rakhne wale ko theist kehte hain."
+},
+
+{
+q:"A deal of agreement done in a company or firm.",
+opt:["Conformity","Acceptance","Contract","Concurrence"],
+ans:"Contract",
+
+explainQ:"Matlab company me official agreement.",
+
+optMeaning:{
+Conformity:"Following rules",
+Acceptance:"Approval",
+Contract:"Official agreement",
+Concurrence:"Agreement/opinion match"
+},
+
+ansExplain:"Correct answer 'Contract' hai kyunki official business agreement ko contract kehte hain."
+},
+
+{
+q:"The doctor who deals with the female reproductive system.",
+opt:["Orthodontist","Cardiologist","Ophthalmologist","Gynaecologist"],
+ans:"Gynaecologist",
+
+explainQ:"Matlab female reproductive health doctor.",
+
+optMeaning:{
+Orthodontist:"Teeth specialist",
+Cardiologist:"Heart specialist",
+Ophthalmologist:"Eye specialist",
+Gynaecologist:"Female reproductive system doctor"
+},
+
+ansExplain:"Correct answer 'Gynaecologist' hai kyunki female reproductive system specialist ko gynaecologist bolte hain."
+},
+
+{
+q:"Rahul has done a study of statistics that contributed to the research.",
+opt:["Demography","Choreography","Cartography","Cinematography"],
+ans:"Demography",
+
+explainQ:"Matlab population aur statistics ka study.",
+
+optMeaning:{
+Demography:"Population statistics study",
+Choreography:"Dance arrangement",
+Cartography:"Map making",
+Cinematography:"Film photography"
+},
+
+ansExplain:"Correct answer 'Demography' hai kyunki statistics aur population study ko demography kehte hain."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>
